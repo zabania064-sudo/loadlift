@@ -2,18 +2,33 @@ package com.loadlift.notify
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
+import com.loadlift.data.db.DatabaseProvider
+import com.loadlift.data.db.DbWriteQueue
+import com.loadlift.data.db.NotificationTokenEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Notification ingestion (framework §3.3).
  *
  * System-bound service — no foreground service needed. Pipeline per notification:
- *   raw text (memory) → [Sanitizer] → classify → [SemanticToken] → Room.
+ *   raw text (memory) → [Sanitizer] → classify → [SemanticToken] → encrypted Room.
  * Raw and sanitized strings go out of scope in this method and are never stored.
  *
  * Android 15+ may redact sensitive bodies before we see them: blank text falls
  * back to package/source metadata only — the classifier must tolerate that.
  */
 class LoadLiftNotificationListener : NotificationListenerService() {
+
+    private val writeScope = CoroutineScope(SupervisorJob() + DbWriteQueue.dispatcher)
+
+    override fun onDestroy() {
+        writeScope.cancel()
+        super.onDestroy()
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName ?: return
@@ -38,7 +53,8 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     }
 
     private fun handleMetadataOnly(pkg: String) {
-        // Phase 2: package-based heuristics for redacted notifications.
+        // Redacted body (Android 15+): persist only that *something* arrived.
+        persist(SemanticToken(NotificationIntent.OTHER, merchant = null, dayOfMonth = null, sourcePackage = pkg))
     }
 
     private fun classify(pkg: String, sanitized: String): SemanticToken {
@@ -55,7 +71,24 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     }
 
     private fun persist(token: SemanticToken) {
-        // Phase 2: write via DbWriteQueue into NotificationTokenDao.
-        // Stubbed in the skeleton so the module compiles standalone.
+        val entity = NotificationTokenEntity(
+            intent = token.intent.name,
+            merchant = token.merchant,
+            dayOfMonth = token.dayOfMonth,
+            sourcePackage = token.sourcePackage,
+            receivedAt = token.receivedAt
+        )
+        writeScope.launch {
+            runCatching {
+                DatabaseProvider.get(this@LoadLiftNotificationListener).tokenDao().insert(entity)
+            }.onFailure {
+                // Never crash the listener over a write; never log token contents.
+                Log.w(TAG, "notification token write failed")
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "LoadLiftListener"
     }
 }

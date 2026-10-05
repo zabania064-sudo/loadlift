@@ -24,10 +24,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Notification ingestion (framework §3.3). System-bound; no foreground service needed. -->
+        <!-- Notification ingestion (framework §3.3). System-bound; no foreground service needed.
+             exported=true is REQUIRED: the system binds cross-process. The
+             BIND_NOTIFICATION_LISTENER_SERVICE permission still restricts binders. -->
         <service
             android:name=".notify.LoadLiftNotificationListener"
-            android:exported="false"
+            android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

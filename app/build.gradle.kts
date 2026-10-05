@@ -54,6 +54,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.18.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
 
     // Room — always encrypted via SQLCipher (see DatabaseProvider).
     implementation("androidx.room:room-runtime:2.8.5")
