@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.kapt")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -58,7 +58,7 @@ dependencies {
     // Room — always encrypted via SQLCipher (see DatabaseProvider).
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
-    kapt("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 
     // SQLCipher (net.zetetic:sqlcipher-android, 16KB-page ready for the 2027 native-lib rule).
     implementation("net.zetetic:sqlcipher-android:4.19.1")
