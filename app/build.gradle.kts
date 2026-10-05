@@ -56,17 +56,15 @@ dependencies {
     implementation("com.google.android.material:material:1.14.0")
 
     // Room — always encrypted via SQLCipher (see DatabaseProvider).
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
 
     // SQLCipher (net.zetetic:sqlcipher-android, 16KB-page ready for the 2027 native-lib rule).
     implementation("net.zetetic:sqlcipher-android:4.19.1")
 
     // Play Billing 8.x (framework §8: Billing Library 8.0+ required).
-    // Pinned to 8.0.0: newer 8.x releases ship Kotlin 2.2 metadata that our
-    // Kotlin 2.0 toolchain cannot read. Re-evaluate on compiler upgrades.
-    implementation("com.android.billingclient:billing-ktx:8.0.0")
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
 
     // On-device classification (framework §3.2) — Phase 2. Kept out of the PoC
     // to stay lean; keyword scaffold in LoadLiftNotificationListener until then.
