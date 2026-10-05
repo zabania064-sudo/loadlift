@@ -29,6 +29,17 @@ android {
         }
     }
 
+    // Slim test APKs: ship only arm64 (all modern phones). The fat 4-ABI
+    // universal APK is for Play releases later.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
