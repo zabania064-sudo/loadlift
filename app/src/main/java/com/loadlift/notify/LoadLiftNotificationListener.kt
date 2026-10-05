@@ -31,6 +31,7 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        PocDiagnostics.markFired(this)
         val pkg = sbn.packageName ?: return
         // TODO(framework §5): verify sender package against an allowlist to blunt
         //  spoofed-notification / data-poisoning attacks.
@@ -81,8 +82,10 @@ class LoadLiftNotificationListener : NotificationListenerService() {
         writeScope.launch {
             runCatching {
                 DatabaseProvider.get(this@LoadLiftNotificationListener).tokenDao().insert(entity)
+                PocDiagnostics.clearError(this@LoadLiftNotificationListener)
             }.onFailure {
-                // Never crash the listener over a write; never log token contents.
+                // Never crash the listener over a write; record it for the diagnostics screen.
+                PocDiagnostics.markError(this@LoadLiftNotificationListener, it)
                 Log.w(TAG, "notification token write failed")
             }
         }

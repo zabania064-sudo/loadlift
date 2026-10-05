@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.databinding.ActivityMainBinding
+import com.loadlift.notify.PocDiagnostics
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -57,10 +58,24 @@ class MainActivity : AppCompatActivity() {
         binding.listenerStatus.text =
             if (enabled) "Listener: ENABLED ✓" else "Listener: disabled — tap the button below"
 
+        val lastFired = PocDiagnostics.lastFired(this)
+        val lastError = PocDiagnostics.lastError(this)
+        val firedText = if (lastFired == 0L) {
+            "Service: never fired — the OS is not delivering notifications to the listener"
+        } else {
+            val fmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+            "Service: last fired at ${fmt.format(Date(lastFired))}"
+        }
+        binding.diagText.text = firedText + (lastError?.let { "\nLast error: $it" } ?: "")
+
         lifecycleScope.launch {
             val tokens = runCatching {
                 DatabaseProvider.get(this@MainActivity).tokenDao().recent(20)
-            }.getOrElse { emptyList() }
+                    .also { PocDiagnostics.clearError(this@MainActivity) }
+            }.getOrElse {
+                PocDiagnostics.markError(this@MainActivity, it)
+                emptyList()
+            }
             binding.tokensList.text = if (tokens.isEmpty()) {
                 "No tokens yet — post a notification after enabling access."
             } else {
