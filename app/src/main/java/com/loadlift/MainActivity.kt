@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun postTestNotification() {
         val notification = NotificationCompat.Builder(this, TEST_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("Meralco")
             .setContentText("Your bill of ₱2,450 is due on Oct 15. Pay on time to avoid disconnection.")
             .setAutoCancel(true)
