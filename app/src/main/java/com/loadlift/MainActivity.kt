@@ -1,9 +1,17 @@
 package com.loadlift
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import com.loadlift.data.db.DatabaseProvider
@@ -21,15 +29,21 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
+    private val notifPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { postTestNotification() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        createTestChannel()
+
         binding.enableListenerButton.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         binding.refreshButton.setOnClickListener { refresh() }
+        binding.testNotifButton.setOnClickListener { sendTestNotification() }
     }
 
     override fun onResume() {
@@ -58,5 +72,43 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    // --- Self-test: posts a bill-like notification that our own listener ingests. ---
+
+    private fun createTestChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                TEST_CHANNEL_ID, "PoC test notifications",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    private fun sendTestNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        postTestNotification()
+    }
+
+    private fun postTestNotification() {
+        val notification = NotificationCompat.Builder(this, TEST_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle("Meralco")
+            .setContentText("Your bill of ₱2,450 is due on Oct 15. Pay on time to avoid disconnection.")
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(this).notify(TEST_NOTIFICATION_ID, notification)
+    }
+
+    companion object {
+        private const val TEST_CHANNEL_ID = "loadlift_poc_test"
+        private const val TEST_NOTIFICATION_ID = 1001
     }
 }
