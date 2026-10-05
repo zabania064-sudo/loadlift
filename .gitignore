@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android
+local.properties
+*.iml
+.DS_Store
+
+# Keystores — NEVER commit real signing keys
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iws

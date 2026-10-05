@@ -1,0 +1,88 @@
+package com.loadlift.data.db
+
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.PrimaryKey
+import androidx.room.Query
+
+// ---------------------------------------------------------------------------
+// Bills — detected from notifications, confirmed by the user.
+// Money is stored in minor units (centavos); never floats.
+// ---------------------------------------------------------------------------
+@Entity(tableName = "bills")
+data class BillEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val amountMinor: Long,
+    val currencyCode: String,   // ISO-4217, e.g. "PHP"
+    val dueDay: Int,            // day of month
+    val sourcePackage: String,  // metadata only: which app sent the notification
+    val detectedAt: Long,       // epoch millis
+    val isPaid: Boolean = false
+)
+
+@Dao
+interface BillDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(bill: BillEntity): Long
+
+    @Query("SELECT * FROM bills WHERE isPaid = 0 ORDER BY dueDay ASC")
+    suspend fun unpaid(): List<BillEntity>
+
+    @Query("UPDATE bills SET isPaid = 1 WHERE id = :id")
+    suspend fun markPaid(id: Long)
+}
+
+// ---------------------------------------------------------------------------
+// Reminders — smart reminders with escalation + audit trail (framework §6).
+// ---------------------------------------------------------------------------
+@Entity(tableName = "reminders")
+data class ReminderEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val triggerAt: Long,             // epoch millis
+    val isCantIgnore: Boolean = false,
+    val snoozeCount: Int = 0,
+    val state: String = "SCHEDULED", // SCHEDULED | SNOOZED | MISSED | DONE
+    val auditTrail: String = ""      // append-only log of snoozes / misses
+)
+
+@Dao
+interface ReminderDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(reminder: ReminderEntity): Long
+
+    @Query("SELECT * FROM reminders WHERE state IN ('SCHEDULED','SNOOZED') AND triggerAt <= :now ORDER BY triggerAt ASC")
+    suspend fun due(now: Long): List<ReminderEntity>
+
+    @Query("UPDATE reminders SET state = :state, auditTrail = auditTrail || :logLine WHERE id = :id")
+    suspend fun transition(id: Long, state: String, logLine: String)
+}
+
+// ---------------------------------------------------------------------------
+// Notification tokens — the ONLY thing notification ingestion may store.
+// Raw and sanitized text are discarded in memory; see Sanitizer (framework §3.1).
+// ---------------------------------------------------------------------------
+@Entity(tableName = "notification_tokens")
+data class NotificationTokenEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val intent: String,         // BILL_DUE | REMINDER | PROMO | AUTH_CODE | OTHER
+    val merchant: String?,      // sanitized merchant name only
+    val dayOfMonth: Int?,
+    val sourcePackage: String,  // metadata, never raw text
+    val receivedAt: Long
+)
+
+@Dao
+interface NotificationTokenDao {
+    @Insert
+    suspend fun insert(token: NotificationTokenEntity)
+
+    @Query("SELECT * FROM notification_tokens ORDER BY receivedAt DESC LIMIT :limit")
+    suspend fun recent(limit: Int = 50): List<NotificationTokenEntity>
+
+    @Query("DELETE FROM notification_tokens WHERE receivedAt < :before")
+    suspend fun prune(before: Long)
+}
