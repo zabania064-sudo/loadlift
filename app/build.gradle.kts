@@ -64,8 +64,11 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.19.1")
 
     // Play Billing 8.x (framework §8: Billing Library 8.0+ required).
-    implementation("com.android.billingclient:billing-ktx:8.3.0")
+    // Pinned to 8.0.0: newer 8.x releases ship Kotlin 2.2 metadata that our
+    // Kotlin 2.0 toolchain cannot read. Re-evaluate on compiler upgrades.
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
 
-    // On-device classification (framework §3.2). Wired up in Phase 2.
-    implementation("com.google.mlkit:entity-extraction:16.0.0-beta6")
+    // On-device classification (framework §3.2) — Phase 2. Kept out of the PoC
+    // to stay lean; keyword scaffold in LoadLiftNotificationListener until then.
+    // implementation("com.google.mlkit:entity-extraction:16.0.0-beta6")
 }
