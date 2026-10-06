@@ -5,23 +5,16 @@
     android:orientation="vertical"
     android:background="?attr/llBackground">
 
-    <TextView
-        style="@style/LL_H1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Reminders"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="18dp" />
+    <include
+        android:id="@+id/appbar"
+        layout="@layout/appbar" />
 
     <TextView
         style="@style/LL_Lede"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:text="Checked items clear for the day."
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingTop="8dp" />
+        android:paddingTop="4dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/remindersList"
@@ -40,13 +33,4 @@
         android:textColor="?attr/llMuted"
         android:textSize="14sp"
         android:visibility="gone" />
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/addReminderFab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:layout_margin="16dp"
-        android:contentDescription="Add reminder"
-        android:src="@drawable/ic_add" />
 </LinearLayout>

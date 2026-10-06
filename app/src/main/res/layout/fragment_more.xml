@@ -9,14 +9,17 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <TextView
-            style="@style/LL_H1"
+        <include
+            android:id="@+id/appbar"
+            layout="@layout/appbar" />
+
+        <LinearLayout
+            android:id="@+id/upgradeRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Settings"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="18dp" />
+            android:orientation="vertical"
+            android:layout_marginTop="4dp"
+            android:background="?attr/llSurface" />
 
         <TextView
             style="@style/LL_Section"
@@ -24,21 +27,84 @@
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
         <LinearLayout
-            android:id="@+id/appearanceRows"
+            android:id="@+id/themeSegment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="10dp">
+            <Button
+                android:id="@+id/segWarm"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Warm light"
+                android:textSize="12sp" />
+            <Button
+                android:id="@+id/segDark"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Soft dark"
+                android:textSize="12sp" />
+            <Button
+                android:id="@+id/segContrast"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="High contrast"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/LL_Section"
+            android:text="Alarms"
+            android:paddingStart="20dp"
+            android:paddingTop="24dp" />
+        <LinearLayout
+            android:id="@+id/alarmRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:layout_marginTop="8dp"
             android:background="?attr/llSurface" />
 
         <TextView
             style="@style/LL_Section"
-            android:text="Notifications"
+            android:text="Household defaults"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
         <LinearLayout
-            android:id="@+id/notificationRows"
+            android:id="@+id/householdRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llSurface" />
+
+        <TextView
+            style="@style/LL_Section"
+            android:text="Connected sources"
+            android:paddingStart="20dp"
+            android:paddingTop="24dp" />
+        <TextView
+            style="@style/LL_Lede"
+            android:text="LoadLift reads these on your phone to find bills and dates."
+            android:textSize="13sp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="6dp" />
+        <LinearLayout
+            android:id="@+id/sourceRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:layout_marginTop="8dp"
             android:background="?attr/llSurface" />
 
@@ -51,6 +117,7 @@
             android:id="@+id/aboutRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:layout_marginTop="8dp"
             android:background="?attr/llSurface" />
     </LinearLayout>

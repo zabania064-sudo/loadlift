@@ -1,9 +1,11 @@
 package com.loadlift.ui
 
 import android.os.Bundle
+import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -12,11 +14,15 @@ import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.databinding.FragmentHomeBinding
 import com.loadlift.databinding.ItemSummaryRowBinding
+import com.loadlift.databinding.ItemTimelineBinding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
-/** Home: "Good morning" + at-a-glance rows. Digest engine = smart layer. */
+/** Home (mockup s-home): appbar, timeline digest, Bills being watched, Reminders. */
 class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -24,6 +30,17 @@ class HomeFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.appbar.appbarTitle.text = "LoadLift"
+        binding.appbar.appbarAction.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.ic_nav_more)
+            setOnClickListener {
+                (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_more)
+            }
+        }
     }
 
     override fun onResume() {
@@ -35,54 +52,96 @@ class HomeFragment : Fragment() {
             in 12..17 -> "Good afternoon"
             else -> "Good evening"
         }
-        loadSummary()
+        load()
     }
 
-    private fun loadSummary() {
+    private fun load() {
         lifecycleScope.launch {
             val ctx = requireContext()
             val listenerOn = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
             val (bills, reminders, meals) = withContext(DbWriteQueue.dispatcher) {
                 val db = DatabaseProvider.get(ctx)
-                Triple(
-                    db.billDao().all(),
-                    db.reminderDao().due(Long.MAX_VALUE),
-                    db.mealDao().all()
-                )
+                Triple(db.billDao().all(), db.reminderDao().due(Long.MAX_VALUE), db.mealDao().all())
             }
-            val unpaid = bills.filter { !it.isPaid }
-            val today = Calendar.getInstance().get(Calendar.DAY_OF_MONTH)
-            val daysInMonth = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH)
-            val dueSoon = unpaid.count {
-                (it.dueDay - today + daysInMonth) % daysInMonth <= 7
-            }
-            binding.homeLede.text =
-                if (listenerOn) "Your bill watcher is listening. Here's the rundown."
-                else "Turn on notification access in More → Settings so bills get watched."
-
-            val rows = binding.summaryRows
-            rows.removeAllViews()
-            val inflater = LayoutInflater.from(ctx)
-            addRow(inflater, rows, R.drawable.ic_nav_bills, "Bills",
-                "${unpaid.size} unpaid · $dueSoon due soon", R.id.nav_bills)
-            addRow(inflater, rows, R.drawable.ic_nav_reminders, "Reminders",
-                "${reminders.size} upcoming", R.id.nav_reminders)
-            addRow(inflater, rows, R.drawable.ic_nav_meals, "Meals",
-                "${meals.size} planned this week", R.id.nav_meals)
+            val unpaid = bills.filter { !it.isPaid }.sortedBy { it.dueDay }
+            renderTimeline(unpaid.size, reminders.size, unpaid.firstOrNull()?.name, reminders.firstOrNull())
+            renderBillRows(unpaid.take(3))
+            renderReminderRows(reminders.take(3))
+            binding.billDisclosure.text =
+                if (listenerOn) "Bill watcher reads your notifications on this phone. Raw messages are never stored."
+                else "Turn on notification access in More → Settings so the bill watcher can work."
         }
     }
 
-    private fun addRow(
-        inflater: LayoutInflater, parent: ViewGroup,
-        icon: Int, title: String, sub: String, tabId: Int
+    private fun renderTimeline(
+        billCount: Int, remCount: Int, nextBill: String?,
+        nextRem: com.loadlift.data.db.ReminderEntity?
     ) {
+        val tl = binding.timeline
+        tl.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        addTimeline(inflater, tl, "Now",
+            "<b>Today.</b> $billCount bills on watch, $remCount reminders.")
+        nextBill?.let { addTimeline(inflater, tl, "Bills", "<b>Next bill:</b> $it.") }
+        nextRem?.let {
+            val fmt = SimpleDateFormat("h:mm a", Locale.getDefault())
+            addTimeline(inflater, tl, fmt.format(Date(it.triggerAt)), "<b>${it.title}</b>")
+        }
+    }
+
+    private fun addTimeline(inflater: LayoutInflater, parent: LinearLayout, time: String, bodyHtml: String) {
+        val row = ItemTimelineBinding.inflate(inflater, parent, false)
+        row.timelineTime.text = time
+        row.timelineBody.text = Html.fromHtml(bodyHtml, Html.FROM_HTML_MODE_LEGACY)
+        parent.addView(row.root)
+    }
+
+    private fun renderBillRows(bills: List<com.loadlift.data.db.BillEntity>) {
+        val container = binding.homeBills
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        if (bills.isEmpty()) {
+            addStaticRow(inflater, container, "Nothing on watch", "Add a bill to start tracking it.")
+        } else {
+            bills.forEach { b ->
+                val row = ItemSummaryRowBinding.inflate(inflater, container, false)
+                row.rowIcon.setImageResource(R.drawable.ic_nav_bills)
+                row.rowTitle.text = b.name
+                row.rowSub.text = "Due day ${b.dueDay}"
+                row.rowContent.setOnClickListener {
+                    (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_bills)
+                }
+                container.addView(row.root)
+            }
+        }
+    }
+
+    private fun renderReminderRows(reminders: List<com.loadlift.data.db.ReminderEntity>) {
+        val container = binding.homeReminders
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(requireContext())
+        if (reminders.isEmpty()) {
+            addStaticRow(inflater, container, "Nothing pending.", "Nice.")
+        } else {
+            val fmt = SimpleDateFormat("EEE h:mm a", Locale.getDefault())
+            reminders.forEach { r ->
+                val row = ItemSummaryRowBinding.inflate(inflater, container, false)
+                row.rowIcon.setImageResource(R.drawable.ic_nav_reminders)
+                row.rowTitle.text = r.title
+                row.rowSub.text = fmt.format(Date(r.triggerAt))
+                row.rowContent.setOnClickListener {
+                    (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_reminders)
+                }
+                container.addView(row.root)
+            }
+        }
+    }
+
+    private fun addStaticRow(inflater: LayoutInflater, parent: LinearLayout, title: String, sub: String) {
         val row = ItemSummaryRowBinding.inflate(inflater, parent, false)
-        row.rowIcon.setImageResource(icon)
+        row.rowIcon.setImageResource(R.drawable.ic_nav_home)
         row.rowTitle.text = title
         row.rowSub.text = sub
-        row.rowContent.setOnClickListener {
-            (activity as? com.loadlift.MainActivity)?.selectTab(tabId)
-        }
         parent.addView(row.root)
     }
 

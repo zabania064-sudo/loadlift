@@ -35,8 +35,8 @@ class MainActivity : AppCompatActivity() {
             showTab(
                 when (item.itemId) {
                     R.id.nav_bills -> BillsFragment()
-                    R.id.nav_reminders -> RemindersFragment()
                     R.id.nav_meals -> MealsFragment()
+                    R.id.nav_reminders -> RemindersFragment()
                     R.id.nav_more -> MoreFragment()
                     else -> HomeFragment()
                 }

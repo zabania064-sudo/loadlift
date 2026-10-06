@@ -28,13 +28,20 @@ class RemindersFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.appbar.appbarTitle.text = "Reminders"
+        binding.appbar.appbarAction.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.ic_add)
+            setOnClickListener { openAddDialog() }
+        }
         adapter = ReminderAdapter(emptyList(), onTap = { openDetail(it) })
         binding.remindersList.layoutManager = LinearLayoutManager(requireContext())
         binding.remindersList.adapter = adapter
-        binding.addReminderFab.setOnClickListener {
-            AddReminderDialog().apply { onSaved = { load() } }
-                .show(parentFragmentManager, "add_reminder")
-        }
+    }
+
+    private fun openAddDialog() {
+        AddReminderDialog().apply { onSaved = { load() } }
+            .show(parentFragmentManager, "add_reminder")
     }
 
     override fun onResume() {

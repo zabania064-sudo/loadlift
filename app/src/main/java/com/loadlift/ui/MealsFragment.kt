@@ -13,6 +13,7 @@ import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.data.db.MealEntity
 import com.loadlift.databinding.FragmentMealsBinding
 import com.loadlift.databinding.ItemMealBinding
+import com.loadlift.databinding.ItemSummaryRowBinding
 import com.loadlift.databinding.SectionDayMealsBinding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +31,38 @@ class MealsFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentMealsBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.appbar.appbarTitle.text = "Meals"
+        binding.appbar.appbarAction.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.ic_nav_more)
+            setOnClickListener {
+                (activity as? com.loadlift.MainActivity)?.selectTab(com.loadlift.R.id.nav_more)
+            }
+        }
+        val fam = Prefs.getInt(requireContext(), Prefs.KEY_FAMILY, 4)
+        binding.mealsLede.text = "Cooking for $fam."
+        renderGroceryLocked()
+    }
+
+    private fun renderGroceryLocked() {
+        val inflater = LayoutInflater.from(requireContext())
+        binding.groceryLocked.removeAllViews()
+        val row = ItemSummaryRowBinding.inflate(inflater, binding.groceryLocked, false)
+        row.rowIcon.setImageResource(com.loadlift.R.drawable.ic_nav_meals)
+        row.rowTitle.text = "Grocery list"
+        row.rowSub.text = "Plus · auto-built from your week"
+        row.rowContent.setOnClickListener { openPaywall() }
+        binding.groceryLocked.addView(row.root)
+    }
+
+    private fun openPaywall() {
+        parentFragmentManager.beginTransaction()
+            .replace(com.loadlift.R.id.navHost, PaywallFragment())
+            .addToBackStack("paywall")
+            .commit()
     }
 
     override fun onResume() {

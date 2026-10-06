@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/timelineTime"
+        android:layout_width="46dp"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:textColor="?attr/llFaint" />
+
+    <View
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/dot_due" />
+
+    <TextView
+        android:id="@+id/timelineBody"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textSize="14sp"
+        android:textColor="?attr/llInk"
+        android:lineSpacingMultiplier="1.4" />
+</LinearLayout>

@@ -4,18 +4,23 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import com.loadlift.R
 import com.loadlift.databinding.ActivitySetupWizardBinding
+import com.loadlift.databinding.ItemSummaryRowBinding
 
 /**
- * One-time setup wizard. Every step skippable (framework §9).
- * Step 2 is the prominent disclosure Play policy requires before the
- * notification-listener system prompt (framework §4 wall 6).
+ * Setup wizard (mockup onboarding): welcome → persona → location → household
+ * → notification disclosure (Play policy) → done. Every step skippable.
  */
 class SetupWizardActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySetupWizardBinding
+    private var step = 1
+    private var famCount = 4
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemePrefs.applyTo(this)
@@ -23,20 +28,89 @@ class SetupWizardActivity : AppCompatActivity() {
         binding = ActivitySetupWizardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.welcomeNext.setOnClickListener { showStep(2) }
-        binding.welcomeSkip.setOnClickListener { finishWizard() }
-        binding.disclosureEnable.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            showStep(3)
-        }
-        binding.disclosureSkip.setOnClickListener { showStep(3) }
-        binding.doneFinish.setOnClickListener { finishWizard() }
+        buildPersonaRows()
+        buildLocationRows()
+
+        binding.famMinus.setOnClickListener { setFam(famCount - 1) }
+        binding.famPlus.setOnClickListener { setFam(famCount + 1) }
+
+        binding.primaryButton.setOnClickListener { next() }
+        binding.skipButton.setOnClickListener { finishWizard() }
+        showStep(1)
     }
 
-    private fun showStep(step: Int) {
-        binding.stepWelcome.visibility = if (step == 1) View.VISIBLE else View.GONE
-        binding.stepDisclosure.visibility = if (step == 2) View.VISIBLE else View.GONE
-        binding.stepDone.visibility = if (step == 3) View.VISIBLE else View.GONE
+    private fun buildPersonaRows() {
+        val inflater = LayoutInflater.from(this)
+        val icons = listOf(
+            R.drawable.ic_nav_more, R.drawable.ic_nav_home,
+            R.drawable.ic_nav_bills, R.drawable.ic_nav_meals
+        )
+        Prefs.PERSONAS.forEachIndexed { i, (title, sub) ->
+            addRow(inflater, binding.personaRows, icons[i % icons.size], title, sub) {
+                Prefs.setString(this, Prefs.KEY_PERSONA, title)
+                next()
+            }
+        }
+    }
+
+    private fun buildLocationRows() {
+        val inflater = LayoutInflater.from(this)
+        Prefs.LOCATIONS.forEach { loc ->
+            addRow(inflater, binding.locationRows, R.drawable.ic_nav_home, loc, "") {
+                Prefs.setString(this, Prefs.KEY_LOCATION, loc)
+                next()
+            }
+        }
+    }
+
+    private fun addRow(
+        inflater: LayoutInflater, parent: LinearLayout,
+        icon: Int, title: String, sub: String, onTap: () -> Unit
+    ) {
+        val row = ItemSummaryRowBinding.inflate(inflater, parent, false)
+        row.rowIcon.setImageResource(icon)
+        row.rowTitle.text = title
+        if (sub.isBlank()) row.rowSub.visibility = View.GONE else row.rowSub.text = sub
+        row.rowContent.setOnClickListener { onTap() }
+        parent.addView(row.root)
+    }
+
+    private fun setFam(n: Int) {
+        famCount = n.coerceIn(1, 12)
+        binding.famCount.text = famCount.toString()
+        Prefs.setInt(this, Prefs.KEY_FAMILY, famCount)
+    }
+
+    private fun showStep(s: Int) {
+        step = s
+        binding.stepWelcome.visibility = if (s == 1) View.VISIBLE else View.GONE
+        binding.stepPersona.visibility = if (s == 2) View.VISIBLE else View.GONE
+        binding.stepLocation.visibility = if (s == 3) View.VISIBLE else View.GONE
+        binding.stepHousehold.visibility = if (s == 4) View.VISIBLE else View.GONE
+        binding.stepDisclosure.visibility = if (s == 5) View.VISIBLE else View.GONE
+        binding.stepDone.visibility = if (s == 6) View.VISIBLE else View.GONE
+        binding.primaryButton.text = when (s) {
+            1 -> "Next"
+            4 -> "Next"
+            5 -> "Enable notification access"
+            6 -> "Start using LoadLift"
+            else -> "Skip"
+        }
+        // Persona/location advance by tapping a row; the button skips them.
+        binding.primaryButton.visibility = if (s == 2 || s == 3) View.GONE else View.VISIBLE
+        binding.skipButton.visibility = if (s == 6) View.GONE else View.VISIBLE
+    }
+
+    private fun next() {
+        when (step) {
+            1, 4 -> showStep(step + 1)
+            5 -> {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                showStep(6)
+            }
+            6 -> finishWizard()
+            else -> showStep(step + 1)
+        }
     }
 
     private fun finishWizard() {

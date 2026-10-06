@@ -42,6 +42,15 @@ class BillsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        binding.appbar.appbarTitle.text = "Bills"
+        binding.appbar.appbarAction.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.ic_add)
+            setOnClickListener { openAddDialog() }
+        }
+        binding.billsLede.text = "Every bill in one place."
+        binding.billDisclosure2.text =
+            "Bill watcher reads your notifications on this phone. Raw messages are never stored."
         listAdapter = BillAdapter(emptyList(), onTap = { openDetail(it) })
         binding.billsList.layoutManager = LinearLayoutManager(requireContext())
         binding.billsList.adapter = listAdapter
@@ -65,10 +74,9 @@ class BillsFragment : Fragment() {
             applyFilter()
         }
 
-        binding.addBillFab.setOnClickListener {
-            AddBillDialog().apply { onSaved = { loadBills() } }
-                .show(parentFragmentManager, "add_bill")
-        }
+    private fun openAddDialog() {
+        AddBillDialog().apply { onSaved = { loadBills() } }
+            .show(parentFragmentManager, "add_bill")
     }
 
     override fun onResume() {
