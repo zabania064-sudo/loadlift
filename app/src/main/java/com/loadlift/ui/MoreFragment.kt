@@ -126,7 +126,7 @@ class MoreFragment : Fragment() {
             textSize = 14f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             val tv = android.util.TypedValue()
-            requireContext().theme.resolveAttribute(R.attr.colorPrimary, tv, true)
+            requireContext().theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, tv, true)
             setTextColor(tv.data)
             setPadding(0, 0, 8, 0)
         }
@@ -139,12 +139,12 @@ class MoreFragment : Fragment() {
         val ctx = requireContext()
         val tv = android.util.TypedValue()
         if (selected) {
-            ctx.theme.resolveAttribute(R.attr.colorPrimary, tv, true)
+            ctx.theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, tv, true)
             button.backgroundTintList = android.content.res.ColorStateList.valueOf(tv.data)
             button.setTextColor(android.graphics.Color.WHITE)
         } else {
             button.backgroundTintList = null
-            ctx.theme.resolveAttribute(R.attr.colorOnSurface, tv, true)
+            ctx.theme.resolveAttribute(com.google.android.material.R.attr.colorOnSurface, tv, true)
             button.setTextColor(tv.data)
         }
     }
