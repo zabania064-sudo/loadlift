@@ -17,7 +17,7 @@
 
         <TextView
             android:id="@+id/detailName"
-            style="@style/LL.H1"
+            style="@style/LL_H1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingStart="20dp"
@@ -26,7 +26,7 @@
 
         <TextView
             android:id="@+id/detailSource"
-            style="@style/LL.Lede"
+            style="@style/LL_Lede"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingStart="20dp"
@@ -41,13 +41,13 @@
             android:useDefaultMargins="true">
 
             <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
-                <TextView style="@style/LL.Section" android:text="Amount" android:padding="0dp" />
-                <TextView android:id="@+id/detailAmount" style="@style/LL.RowTitle"
+                <TextView style="@style/LL_Section" android:text="Amount" android:padding="0dp" />
+                <TextView android:id="@+id/detailAmount" style="@style/LL_RowTitle"
                     android:textSize="17sp" android:layout_marginTop="4dp" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
-                <TextView style="@style/LL.Section" android:text="Due day" android:padding="0dp" />
-                <TextView android:id="@+id/detailDueDay" style="@style/LL.RowTitle"
+                <TextView style="@style/LL_Section" android:text="Due day" android:padding="0dp" />
+                <TextView android:id="@+id/detailDueDay" style="@style/LL_RowTitle"
                     android:textSize="17sp" android:layout_marginTop="4dp" />
             </LinearLayout>
         </GridLayout>

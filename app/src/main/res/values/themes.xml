@@ -73,30 +73,30 @@
     </style>
 
     <!-- Shared text styles from the mockup. -->
-    <style name="LL.H1">
+    <style name="LL_H1">
         <item name="android:textSize">25sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:textColor">?attr/llInk</item>
     </style>
-    <style name="LL.Lede">
+    <style name="LL_Lede">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/llMuted</item>
         <item name="android:lineSpacingMultiplier">1.4</item>
     </style>
-    <style name="LL.Section">
+    <style name="LL_Section">
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:textColor">?attr/llFaint</item>
     </style>
-    <style name="LL.RowTitle">
+    <style name="LL_RowTitle">
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/llInk</item>
     </style>
-    <style name="LL.RowSub">
+    <style name="LL_RowSub">
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">?attr/llMuted</item>
     </style>

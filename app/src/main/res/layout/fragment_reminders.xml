@@ -6,7 +6,7 @@
     android:background="?attr/llBackground">
 
     <TextView
-        style="@style/LL.H1"
+        style="@style/LL_H1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Reminders"
@@ -15,7 +15,7 @@
         android:paddingTop="18dp" />
 
     <TextView
-        style="@style/LL.Lede"
+        style="@style/LL_Lede"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Checked items clear for the day."

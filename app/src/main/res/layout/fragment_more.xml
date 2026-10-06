@@ -10,7 +10,7 @@
         android:paddingBottom="24dp">
 
         <TextView
-            style="@style/LL.H1"
+            style="@style/LL_H1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Settings"
@@ -19,7 +19,7 @@
             android:paddingTop="18dp" />
 
         <TextView
-            style="@style/LL.Section"
+            style="@style/LL_Section"
             android:text="Appearance"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
@@ -31,7 +31,7 @@
             android:background="?attr/llSurface" />
 
         <TextView
-            style="@style/LL.Section"
+            style="@style/LL_Section"
             android:text="Notifications"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
@@ -43,7 +43,7 @@
             android:background="?attr/llSurface" />
 
         <TextView
-            style="@style/LL.Section"
+            style="@style/LL_Section"
             android:text="About"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />

@@ -29,12 +29,12 @@
             android:orientation="vertical">
             <TextView
                 android:id="@+id/mealName"
-                style="@style/LL.RowTitle"
+                style="@style/LL_RowTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
             <TextView
                 android:id="@+id/mealNotes"
-                style="@style/LL.RowSub"
+                style="@style/LL_RowSub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" />

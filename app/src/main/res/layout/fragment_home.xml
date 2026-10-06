@@ -11,7 +11,7 @@
 
         <TextView
             android:id="@+id/greeting"
-            style="@style/LL.H1"
+            style="@style/LL_H1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Good morning"
@@ -21,7 +21,7 @@
 
         <TextView
             android:id="@+id/homeLede"
-            style="@style/LL.Lede"
+            style="@style/LL_Lede"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingStart="20dp"
@@ -29,7 +29,7 @@
             android:paddingTop="8dp" />
 
         <TextView
-            style="@style/LL.Section"
+            style="@style/LL_Section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="At a glance"
