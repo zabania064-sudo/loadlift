@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LoadLift brand -->
+    <color name="brand_gold">#F5B942</color>
+    <color name="brand_gold_dark">#C78F1B</color>
+    <color name="brand_ink">#1B1B1F</color>
+
+    <!-- Light theme surfaces -->
+    <color name="ll_background">#FAF7F0</color>
+    <color name="ll_surface">#FFFFFF</color>
+    <color name="ll_on_background">#1B1B1F</color>
+    <color name="ll_on_surface">#1B1B1F</color>
+    <color name="ll_outline">#E4DCCB</color>
+    <color name="ll_secondary_text">#6B6257</color>
+</resources>

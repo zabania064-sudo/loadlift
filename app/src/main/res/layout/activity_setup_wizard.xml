@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <!-- Step 1: welcome -->
+    <LinearLayout
+        android:id="@+id/stepWelcome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="64dp"
+            android:text="LoadLift"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="The bills, the meals, the school stuff — LoadLift holds them so you don't have to."
+            android:textSize="16sp" />
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <Button android:id="@+id/welcomeNext" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Next" />
+        <Button android:id="@+id/welcomeSkip" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Skip setup" style="?attr/materialButtonOutlinedStyle" />
+    </LinearLayout>
+
+    <!-- Step 2: notification disclosure (Play policy: prominent disclosure before the system prompt) -->
+    <LinearLayout
+        android:id="@+id/stepDisclosure"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="64dp"
+            android:text="One permission, honestly explained"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="LoadLift reads your notifications on this device to spot bills and reminders for you.\n\nWhat happens to them:\n• Amounts, codes and card numbers are redacted in memory\n• Only anonymized tokens (like “bill due”) are saved\n• Everything is encrypted on your phone — nothing is sent anywhere\n\nYou can turn this off anytime in More → Settings."
+            android:textSize="15sp" />
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <Button android:id="@+id/disclosureEnable" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enable notification access" />
+        <Button android:id="@+id/disclosureSkip" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Skip for now" style="?attr/materialButtonOutlinedStyle" />
+    </LinearLayout>
+
+    <!-- Step 3: done -->
+    <LinearLayout
+        android:id="@+id/stepDone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="64dp"
+            android:text="You're set"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="LoadLift is now watching for bills in the background. Check the Bills tab as they get detected."
+            android:textSize="16sp" />
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <Button android:id="@+id/doneFinish" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start using LoadLift" />
+    </LinearLayout>
+</LinearLayout>
