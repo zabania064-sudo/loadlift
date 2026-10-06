@@ -1,5 +1,5 @@
 # LoadLift — Build Schema & Status Map
-*Living doc. Updated as milestones land. Last updated: 2026-10-06 (mockup UI/UX applied: warm/dark/contrast themes, row pattern, detail screens, dialog width fix).*
+*Living doc. Updated as milestones land. Last updated: 2026-10-06 (v0.1.0-exact shipped; KNOWN ISSUE: startup crash — app stuck blinking on splash, won't open. Suspect SetupWizardActivity or new HomeFragment; needs stack trace. Grimm reports last build tonight, resume tomorrow).*
 
 ## 1. Database schema (Room, SQLCipher-encrypted)
 
