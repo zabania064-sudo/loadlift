@@ -11,6 +11,7 @@ import com.loadlift.ui.MealsFragment
 import com.loadlift.ui.MoreFragment
 import com.loadlift.ui.RemindersFragment
 import com.loadlift.ui.SetupWizardActivity
+import com.loadlift.ui.ThemePrefs
 
 /**
  * M1 app shell: bottom navigation across the five v1 sections.
