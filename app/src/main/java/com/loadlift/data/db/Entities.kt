@@ -62,6 +62,35 @@ interface ReminderDao {
 }
 
 // ---------------------------------------------------------------------------
+// Meals — weekly planner, manual entries (framework §6: brief recipe steps).
+// Price estimates land with the backend price tables; manual est. cost for now.
+// ---------------------------------------------------------------------------
+@Entity(tableName = "meals")
+data class MealEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val dayOfWeek: Int,          // 1 = Monday … 7 = Sunday
+    val name: String,
+    val notes: String = "",      // brief steps
+    val estimatedCostMinor: Long? = null,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Dao
+interface MealDao {
+    @Insert
+    suspend fun insert(meal: MealEntity): Long
+
+    @Query("SELECT * FROM meals ORDER BY dayOfWeek ASC, createdAt ASC")
+    suspend fun all(): List<MealEntity>
+
+    @Query("DELETE FROM meals WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM meals")
+    suspend fun clearAll()
+}
+
+// ---------------------------------------------------------------------------
 // Notification tokens — the ONLY thing notification ingestion may store.
 // Raw and sanitized text are discarded in memory; see Sanitizer (framework §3.1).
 // ---------------------------------------------------------------------------

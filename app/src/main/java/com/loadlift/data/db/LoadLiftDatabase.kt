@@ -12,14 +12,15 @@ import net.sqlcipher.database.SupportFactory
 import java.util.concurrent.Executors
 
 @Database(
-    entities = [BillEntity::class, ReminderEntity::class, NotificationTokenEntity::class],
-    version = 1,
+    entities = [BillEntity::class, ReminderEntity::class, NotificationTokenEntity::class, MealEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class LoadLiftDatabase : RoomDatabase() {
     abstract fun billDao(): BillDao
     abstract fun reminderDao(): ReminderDao
     abstract fun tokenDao(): NotificationTokenDao
+    abstract fun mealDao(): MealDao
 }
 
 /**
@@ -49,6 +50,8 @@ object DatabaseProvider {
         val factory = SupportFactory(DatabaseKeyManager.getPassphrase(context))
         return Room.databaseBuilder(context, LoadLiftDatabase::class.java, "loadlift.db")
             .openHelperFactory(factory)
+            // Pre-release: no production data to preserve yet.
+            .fallbackToDestructiveMigration()
             .build()
     }
 }

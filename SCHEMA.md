@@ -1,5 +1,5 @@
 # LoadLift — Build Schema & Status Map
-*Living doc. Updated as milestones land. Last updated: 2026-10-06 (M1 built).*
+*Living doc. Updated as milestones land. Last updated: 2026-10-06 (M2/M3/M5 UI built, no smart layer).*
 
 ## 1. Database schema (Room, SQLCipher-encrypted)
 
@@ -46,9 +46,9 @@ com.loadlift/
 ├── MainActivity.kt                 # ✅ M1 shell: bottom nav (Home/Bills/Reminders/Meals/More)
 ├── ui/
 │   ├── HomeFragment.kt             # ✅ "Needs attention" + watcher status (digest engine in M4)
-│   ├── BillsFragment.kt            # ⏳ placeholder — real list in M2
-│   ├── RemindersFragment.kt        # ⏳ placeholder — real list in M3
-│   ├── MealsFragment.kt            # ⏳ placeholder — real planner in M5
+│   ├── BillsFragment.kt            # ✅ M2: list + calendar + add dialog + mark paid (manual)
+│   ├── RemindersFragment.kt        # ✅ M3: list + add + snooze/done, basic exact alarms
+│   ├── MealsFragment.kt            # ✅ M5: weekly planner, manual entries (meals table, v2)
 │   ├── MoreFragment.kt             # ✅ settings: notification-access status + toggle entry
 │   └── SetupWizardActivity.kt      # ✅ first-launch wizard: welcome → disclosure → done, all skippable
 ├── notify/

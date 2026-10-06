@@ -30,6 +30,11 @@
             android:name=".ui.SetupWizardActivity"
             android:exported="false" />
 
+        <!-- Reminder alarms (M3, basic exact alarms). -->
+        <receiver
+            android:name=".notify.ReminderAlarmReceiver"
+            android:exported="false" />
+
         <!-- Notification ingestion (framework §3.3). System-bound; no foreground service needed.
              exported=true is REQUIRED: the system binds cross-process. The
              BIND_NOTIFICATION_LISTENER_SERVICE permission still restricts binders. -->
