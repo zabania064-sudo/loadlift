@@ -73,6 +73,7 @@ class BillsFragment : Fragment() {
                 SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
             applyFilter()
         }
+    }
 
     private fun openAddDialog() {
         AddBillDialog().apply { onSaved = { loadBills() } }
