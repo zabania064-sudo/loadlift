@@ -72,8 +72,10 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.5")
     ksp("androidx.room:room-compiler:2.8.5")
 
-    // SQLCipher (net.zetetic:sqlcipher-android, 16KB-page ready for the 2027 native-lib rule).
-    implementation("net.zetetic:sqlcipher-android:4.19.1")
+    // SQLCipher — encrypted DB. android-database-sqlcipher is the maintained
+    // artifact; SQLiteDatabase.loadLibs() must run before opening the DB.
+    // (sqlcipher-android:4.19.1 never loads its native lib — UnsatisfiedLinkError.)
+    implementation("net.zetetic:android-database-sqlcipher:4.5.4")
 
     // Play Billing 8.x (framework §8: Billing Library 8.0+ required).
     implementation("com.android.billingclient:billing-ktx:8.3.0")

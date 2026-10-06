@@ -7,7 +7,8 @@ import androidx.room.RoomDatabase
 import com.loadlift.data.crypto.DatabaseKeyManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import net.sqlcipher.database.SQLiteDatabase
+import net.sqlcipher.database.SupportFactory
 import java.util.concurrent.Executors
 
 @Database(
@@ -42,8 +43,10 @@ object DatabaseProvider {
         }
 
     private fun build(context: Context): LoadLiftDatabase {
-        // SQLCipher via the verified net.zetetic factory; passphrase from Keystore-backed manager.
-        val factory = SupportOpenHelperFactory(DatabaseKeyManager.getPassphrase(context))
+        // Load the native library first — without this, nativeOpen stays
+        // unregistered and every write dies with UnsatisfiedLinkError.
+        SQLiteDatabase.loadLibs(context)
+        val factory = SupportFactory(DatabaseKeyManager.getPassphrase(context))
         return Room.databaseBuilder(context, LoadLiftDatabase::class.java, "loadlift.db")
             .openHelperFactory(factory)
             .build()
