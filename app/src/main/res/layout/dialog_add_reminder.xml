@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="24dp"
+    android:background="?attr/llSurface">
 
     <TextView
         android:layout_width="wrap_content"
@@ -67,7 +68,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Not set yet"
-        android:textColor="@color/ll_secondary_text"
+        android:textColor="?attr/llMuted"
         android:textSize="14sp" />
 
     <TextView

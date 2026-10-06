@@ -8,7 +8,7 @@ import com.loadlift.databinding.ItemBillBinding
 
 class BillAdapter(
     private var bills: List<BillEntity>,
-    private val onPaid: (BillEntity) -> Unit
+    private val onTap: (BillEntity) -> Unit
 ) : RecyclerView.Adapter<BillAdapter.BillViewHolder>() {
 
     inner class BillViewHolder(val binding: ItemBillBinding) : RecyclerView.ViewHolder(binding.root)
@@ -22,8 +22,9 @@ class BillAdapter(
         val bill = bills[position]
         holder.binding.billName.text = bill.name
         holder.binding.billAmount.text = MoneyFormat.format(bill.amountMinor, bill.currencyCode)
-        holder.binding.billDue.text = "Due on day ${bill.dueDay} of the month"
-        holder.binding.billPaidButton.setOnClickListener { onPaid(bill) }
+        val prefix = if (bill.isPaid) "Paid · was due day " else "Due on day "
+        holder.binding.billDue.text = "$prefix${bill.dueDay} of the month"
+        holder.binding.rowContent.setOnClickListener { onTap(bill) }
     }
 
     override fun getItemCount(): Int = bills.size

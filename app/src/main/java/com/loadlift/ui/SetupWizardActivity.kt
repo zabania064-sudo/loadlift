@@ -18,6 +18,7 @@ class SetupWizardActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySetupWizardBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemePrefs.applyTo(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySetupWizardBinding.inflate(layoutInflater)
         setContentView(binding.root)

@@ -3,20 +3,47 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:background="?attr/llBackground">
+
+    <TextView
+        style="@style/LL.H1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Bills"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
-        <TextView
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="12dp">
+        <Button
+            android:id="@+id/chipAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="All" />
+        <Button
+            android:id="@+id/chipDueSoon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Due soon"
+            style="?attr/materialButtonOutlinedStyle" />
+        <Button
+            android:id="@+id/chipPaid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Paid"
+            style="?attr/materialButtonOutlinedStyle" />
+        <Space
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Bills"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_weight="1" />
         <Button
             android:id="@+id/toggleViewButton"
             android:layout_width="wrap_content"
@@ -27,11 +54,11 @@
 
     <TextView
         android:id="@+id/billsMonthLabel"
+        style="@style/LL.Section"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textSize="15sp"
-        android:textStyle="bold"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -47,6 +74,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="8dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:visibility="gone" />
 
     <TextView
@@ -55,8 +84,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:gravity="center"
-        android:text="No bills yet. Tap + to add your first one."
-        android:textColor="@color/ll_secondary_text"
+        android:text="No bills here. Tap + to add one."
+        android:textColor="?attr/llMuted"
         android:textSize="14sp"
         android:visibility="gone" />
 

@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.loadlift.R
 import com.loadlift.data.db.BillEntity
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
@@ -15,12 +16,13 @@ import com.loadlift.databinding.FragmentBillsBinding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 /**
- * M2: bills list + calendar, manual entry only.
- * Auto-detection from notification tokens lands with the smart layer.
+ * Bills: filter chips (All / Due soon / Paid) + list/calendar toggle.
+ * Tap a bill → detail. Manual entry only; detection = smart layer.
  */
 class BillsFragment : Fragment() {
     private var _binding: FragmentBillsBinding? = null
@@ -29,6 +31,10 @@ class BillsFragment : Fragment() {
     private lateinit var listAdapter: BillAdapter
     private lateinit var calendarAdapter: CalendarAdapter
     private var showingCalendar = false
+    private var filter: Filter = Filter.ALL
+    private var allBills: List<BillEntity> = emptyList()
+
+    private enum class Filter { ALL, DUE_SOON, PAID }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentBillsBinding.inflate(inflater, container, false)
@@ -36,13 +42,17 @@ class BillsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        listAdapter = BillAdapter(emptyList(), onPaid = { markPaid(it) })
+        listAdapter = BillAdapter(emptyList(), onTap = { openDetail(it) })
         binding.billsList.layoutManager = LinearLayoutManager(requireContext())
         binding.billsList.adapter = listAdapter
 
         calendarAdapter = CalendarAdapter()
         binding.billsCalendar.layoutManager = GridLayoutManager(requireContext(), 7)
         binding.billsCalendar.adapter = calendarAdapter
+
+        binding.chipAll.setOnClickListener { setFilter(Filter.ALL) }
+        binding.chipDueSoon.setOnClickListener { setFilter(Filter.DUE_SOON) }
+        binding.chipPaid.setOnClickListener { setFilter(Filter.PAID) }
 
         binding.toggleViewButton.setOnClickListener {
             showingCalendar = !showingCalendar
@@ -52,6 +62,7 @@ class BillsFragment : Fragment() {
             binding.billsMonthLabel.visibility = if (showingCalendar) View.VISIBLE else View.GONE
             binding.billsMonthLabel.text =
                 SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
+            applyFilter()
         }
 
         binding.addBillFab.setOnClickListener {
@@ -65,24 +76,55 @@ class BillsFragment : Fragment() {
         loadBills()
     }
 
+    private fun setFilter(f: Filter) {
+        filter = f
+        applyFilter()
+        // Selected chip reads solid; others dimmed.
+        styleChip(binding.chipAll, f == Filter.ALL)
+        styleChip(binding.chipDueSoon, f == Filter.DUE_SOON)
+        styleChip(binding.chipPaid, f == Filter.PAID)
+    }
+
+    private fun styleChip(button: android.widget.Button, selected: Boolean) {
+        // Filled vs outlined is controlled by background tint; keep simple: alpha cue + text.
+        button.alpha = if (selected) 1f else 0.75f
+    }
+
     private fun loadBills() {
         lifecycleScope.launch {
-            val bills = withContext(DbWriteQueue.dispatcher) {
-                DatabaseProvider.get(requireContext()).billDao().unpaid()
+            allBills = withContext(DbWriteQueue.dispatcher) {
+                DatabaseProvider.get(requireContext()).billDao().all()
             }
-            listAdapter.update(bills)
-            calendarAdapter.setMonth(bills.map { it.dueDay }.toSet())
-            binding.billsEmpty.visibility = if (bills.isEmpty() && !showingCalendar) View.VISIBLE else View.GONE
+            applyFilter()
         }
     }
 
-    private fun markPaid(bill: BillEntity) {
-        lifecycleScope.launch {
-            withContext(DbWriteQueue.dispatcher) {
-                DatabaseProvider.get(requireContext()).billDao().markPaid(bill.id)
-            }
-            loadBills()
+    private fun applyFilter() {
+        val unpaid = allBills.filter { !it.isPaid }
+        val shown = when (filter) {
+            Filter.ALL -> unpaid
+            Filter.PAID -> allBills.filter { it.isPaid }
+            Filter.DUE_SOON -> unpaid.filter { isDueSoon(it.dueDay) }
         }
+        listAdapter.update(shown)
+        calendarAdapter.setMonth(unpaid.map { it.dueDay }.toSet())
+        binding.billsEmpty.visibility =
+            if (shown.isEmpty() && !showingCalendar) View.VISIBLE else View.GONE
+    }
+
+    /** True if dueDay falls within the next 7 days (wraps month end). */
+    private fun isDueSoon(dueDay: Int): Boolean {
+        val today = Calendar.getInstance().get(Calendar.DAY_OF_MONTH)
+        val daysInMonth = Calendar.getInstance().getActualMaximum(Calendar.DAY_OF_MONTH)
+        val diff = (dueDay - today + daysInMonth) % daysInMonth
+        return diff <= 7
+    }
+
+    private fun openDetail(bill: BillEntity) {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.navHost, BillDetailFragment.newInstance(bill.id))
+            .addToBackStack("bill_detail")
+            .commit()
     }
 
     override fun onDestroyView() {

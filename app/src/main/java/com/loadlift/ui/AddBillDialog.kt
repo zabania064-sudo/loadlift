@@ -31,6 +31,15 @@ class AddBillDialog : DialogFragment() {
         binding.saveButton.setOnClickListener { save() }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Dialog windows default to wrap-content width — force full width.
+        dialog?.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
     private fun save() {
         val name = binding.inputName.text.toString().trim()
         val amountMinor = MoneyFormat.parseToMinor(binding.inputAmount.text.toString())

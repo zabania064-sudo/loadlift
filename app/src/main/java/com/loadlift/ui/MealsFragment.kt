@@ -58,7 +58,12 @@ class MealsFragment : Fragment() {
             if (dayMeals.isEmpty()) {
                 val empty = TextView(requireContext()).apply {
                     text = "Nothing planned."
-                    setTextColor(resources.getColor(com.loadlift.R.color.ll_secondary_text, null))
+                    val tv = android.util.TypedValue()
+                    requireContext().theme.resolveAttribute(
+                        resources.getIdentifier("llMuted", "attr", requireContext().packageName),
+                        tv, true
+                    )
+                    setTextColor(tv.data)
                     textSize = 13f
                     setPadding(0, 4, 0, 8)
                 }

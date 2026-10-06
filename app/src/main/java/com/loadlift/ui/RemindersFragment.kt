@@ -7,21 +7,15 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.loadlift.R
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.data.db.ReminderEntity
 import com.loadlift.databinding.FragmentRemindersBinding
-import com.loadlift.notify.ReminderAlarmScheduler
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-/**
- * M3: reminders list — add, snooze (+1h), done. Basic alarms only.
- * The can't-ignore escalation ladder lands with the smart layer.
- */
+/** Reminders list. Tap → detail (Snooze/Done). Escalation = smart layer. */
 class RemindersFragment : Fragment() {
     private var _binding: FragmentRemindersBinding? = null
     private val binding get() = _binding!!
@@ -34,7 +28,7 @@ class RemindersFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        adapter = ReminderAdapter(emptyList(), onSnooze = { snooze(it) }, onDone = { done(it) })
+        adapter = ReminderAdapter(emptyList(), onTap = { openDetail(it) })
         binding.remindersList.layoutManager = LinearLayoutManager(requireContext())
         binding.remindersList.adapter = adapter
         binding.addReminderFab.setOnClickListener {
@@ -60,38 +54,12 @@ class RemindersFragment : Fragment() {
         }
     }
 
-    private fun snooze(r: ReminderEntity) {
-        lifecycleScope.launch {
-            val newAt = System.currentTimeMillis() + 3_600_000L
-            withContext(DbWriteQueue.dispatcher) {
-                DatabaseProvider.get(requireContext()).reminderDao().upsert(
-                    r.copy(
-                        triggerAt = newAt,
-                        state = "SNOOZED",
-                        snoozeCount = r.snoozeCount + 1,
-                        auditTrail = r.auditTrail + "snoozed→${fmt(newAt)};"
-                    )
-                )
-            }
-            ReminderAlarmScheduler.cancel(requireContext(), r.id)
-            ReminderAlarmScheduler.schedule(requireContext(), r.id, newAt)
-            load()
-        }
+    private fun openDetail(r: ReminderEntity) {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.navHost, ReminderDetailFragment.newInstance(r.id))
+            .addToBackStack("reminder_detail")
+            .commit()
     }
-
-    private fun done(r: ReminderEntity) {
-        lifecycleScope.launch {
-            withContext(DbWriteQueue.dispatcher) {
-                DatabaseProvider.get(requireContext()).reminderDao()
-                    .transition(r.id, "DONE", "done@${fmt(System.currentTimeMillis())};")
-            }
-            ReminderAlarmScheduler.cancel(requireContext(), r.id)
-            load()
-        }
-    }
-
-    private fun fmt(t: Long): String =
-        SimpleDateFormat("MMM d HH:mm", Locale.getDefault()).format(Date(t))
 
     override fun onDestroyView() {
         super.onDestroyView()

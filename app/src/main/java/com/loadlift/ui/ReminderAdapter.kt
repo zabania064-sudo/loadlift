@@ -11,8 +11,7 @@ import java.util.Locale
 
 class ReminderAdapter(
     private var reminders: List<ReminderEntity>,
-    private val onSnooze: (ReminderEntity) -> Unit,
-    private val onDone: (ReminderEntity) -> Unit
+    private val onTap: (ReminderEntity) -> Unit
 ) : RecyclerView.Adapter<ReminderAdapter.ReminderViewHolder>() {
 
     inner class ReminderViewHolder(val binding: ItemReminderBinding) : RecyclerView.ViewHolder(binding.root)
@@ -26,10 +25,9 @@ class ReminderAdapter(
         val r = reminders[position]
         holder.binding.reminderTitle.text = r.title
         val fmt = SimpleDateFormat("EEE, MMM d · h:mm a", Locale.getDefault())
-        val state = if (r.state == "SNOOZED") " (snoozed ×${r.snoozeCount})" else ""
+        val state = if (r.state == "SNOOZED") " · snoozed ×${r.snoozeCount}" else ""
         holder.binding.reminderWhen.text = fmt.format(Date(r.triggerAt)) + state
-        holder.binding.reminderSnoozeButton.setOnClickListener { onSnooze(r) }
-        holder.binding.reminderDoneButton.setOnClickListener { onDone(r) }
+        holder.binding.rowContent.setOnClickListener { onTap(r) }
     }
 
     override fun getItemCount(): Int = reminders.size

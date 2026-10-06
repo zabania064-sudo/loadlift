@@ -3,14 +3,25 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:background="?attr/llBackground">
 
     <TextView
-        android:layout_width="wrap_content"
+        style="@style/LL.H1"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Reminders"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp" />
+
+    <TextView
+        style="@style/LL.Lede"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Checked items clear for the day."
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/remindersList"
@@ -26,7 +37,7 @@
         android:layout_marginTop="24dp"
         android:gravity="center"
         android:text="No reminders. Tap + to set your first one."
-        android:textColor="@color/ll_secondary_text"
+        android:textColor="?attr/llMuted"
         android:textSize="14sp"
         android:visibility="gone" />
 

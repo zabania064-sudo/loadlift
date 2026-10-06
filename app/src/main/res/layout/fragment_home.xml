@@ -1,37 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/llBackground">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingBottom="24dp">
+
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Needs attention"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/listenerState"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textSize="15sp" />
-        <TextView
-            android:id="@+id/tokenCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="15sp"
-            android:textColor="@color/ll_secondary_text" />
-        <TextView
+            android:id="@+id/greeting"
+            style="@style/LL.H1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Your morning digest will live here — the two most important things, picked automatically. (M4)"
-            android:textColor="@color/ll_secondary_text"
-            android:textSize="14sp" />
+            android:text="Good morning"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="18dp" />
+
+        <TextView
+            android:id="@+id/homeLede"
+            style="@style/LL.Lede"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="8dp" />
+
+        <TextView
+            style="@style/LL.Section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="At a glance"
+            android:paddingStart="20dp"
+            android:paddingTop="24dp" />
+
+        <LinearLayout
+            android:id="@+id/summaryRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llSurface" />
     </LinearLayout>
 </ScrollView>

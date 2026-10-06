@@ -31,8 +31,17 @@ interface BillDao {
     @Query("SELECT * FROM bills WHERE isPaid = 0 ORDER BY dueDay ASC")
     suspend fun unpaid(): List<BillEntity>
 
+    @Query("SELECT * FROM bills WHERE isPaid = 1 ORDER BY dueDay ASC")
+    suspend fun paid(): List<BillEntity>
+
     @Query("UPDATE bills SET isPaid = 1 WHERE id = :id")
     suspend fun markPaid(id: Long)
+
+    @Query("SELECT * FROM bills ORDER BY dueDay ASC")
+    suspend fun all(): List<BillEntity>
+
+    @Query("DELETE FROM bills WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 // ---------------------------------------------------------------------------

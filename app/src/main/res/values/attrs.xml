@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mockup design tokens (warm / dark / contrast themes set these). -->
+    <attr name="llBackground" format="color" />
+    <attr name="llSurface" format="color" />
+    <attr name="llSurface2" format="color" />
+    <attr name="llInk" format="color" />
+    <attr name="llMuted" format="color" />
+    <attr name="llFaint" format="color" />
+    <attr name="llLine" format="color" />
+    <attr name="llPrimarySoft" format="color" />
+    <attr name="llGood" format="color" />
+    <attr name="llGoodSoft" format="color" />
+    <attr name="llBad" format="color" />
+    <attr name="llBadSoft" format="color" />
+</resources>

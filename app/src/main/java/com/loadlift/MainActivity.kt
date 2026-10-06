@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemePrefs.applyTo(this)
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -46,7 +47,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Switch tabs programmatically (used by Home summary rows). */
+    fun selectTab(tabId: Int) {
+        binding.bottomNav.selectedItemId = tabId
+    }
+
     private fun showTab(fragment: Fragment) {
+        // Drop any pushed detail screens when switching tabs.
+        supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
         supportFragmentManager.beginTransaction()
             .replace(R.id.navHost, fragment)
             .commit()

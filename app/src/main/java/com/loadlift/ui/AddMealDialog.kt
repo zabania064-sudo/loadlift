@@ -34,6 +34,15 @@ class AddMealDialog : DialogFragment() {
         binding.saveButton.setOnClickListener { save() }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Dialog windows default to wrap-content width — force full width.
+        dialog?.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
     private fun save() {
         val name = binding.inputMealName.text.toString().trim()
         val notes = binding.inputMealNotes.text.toString().trim()

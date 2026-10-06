@@ -1,5 +1,5 @@
 # LoadLift — Build Schema & Status Map
-*Living doc. Updated as milestones land. Last updated: 2026-10-06 (M2/M3/M5 UI built, no smart layer).*
+*Living doc. Updated as milestones land. Last updated: 2026-10-06 (mockup UI/UX applied: warm/dark/contrast themes, row pattern, detail screens, dialog width fix).*
 
 ## 1. Database schema (Room, SQLCipher-encrypted)
 

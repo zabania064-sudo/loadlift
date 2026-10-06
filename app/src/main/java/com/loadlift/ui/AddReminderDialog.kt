@@ -68,6 +68,15 @@ class AddReminderDialog : DialogFragment() {
         binding.chosenWhen.text = fmt.format(Date(triggerAt))
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Dialog windows default to wrap-content width — force full width.
+        dialog?.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
     private fun save() {
         val title = binding.inputTitle.text.toString().trim()
         val error = when {

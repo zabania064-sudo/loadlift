@@ -1,13 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Warm light (mockup default). -->
     <style name="Theme.LoadLift" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/brand_gold_dark</item>
-        <item name="colorOnPrimary">@color/brand_ink</item>
-        <item name="colorPrimaryContainer">@color/brand_gold</item>
-        <item name="colorOnPrimaryContainer">@color/brand_ink</item>
-        <item name="android:colorBackground">@color/ll_background</item>
-        <item name="colorSurface">@color/ll_surface</item>
-        <item name="colorOnSurface">@color/ll_on_surface</item>
-        <item name="colorOutline">@color/ll_outline</item>
+        <item name="colorPrimary">@color/warm_primary</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/warm_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/warm_ink</item>
+        <item name="android:colorBackground">@color/warm_bg</item>
+        <item name="colorSurface">@color/warm_surface</item>
+        <item name="colorOnSurface">@color/warm_ink</item>
+        <item name="colorOutline">@color/warm_line</item>
+        <item name="llBackground">@color/warm_bg</item>
+        <item name="llSurface">@color/warm_surface</item>
+        <item name="llSurface2">@color/warm_surface2</item>
+        <item name="llInk">@color/warm_ink</item>
+        <item name="llMuted">@color/warm_muted</item>
+        <item name="llFaint">@color/warm_faint</item>
+        <item name="llLine">@color/warm_line</item>
+        <item name="llPrimarySoft">@color/warm_primary_soft</item>
+        <item name="llGood">@color/warm_good</item>
+        <item name="llGoodSoft">@color/warm_good_soft</item>
+        <item name="llBad">@color/warm_bad</item>
+        <item name="llBadSoft">@color/warm_bad_soft</item>
+    </style>
+
+    <!-- Soft dark. -->
+    <style name="Theme.LoadLift.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/dark_primary</item>
+        <item name="colorOnPrimary">#1A1408</item>
+        <item name="colorPrimaryContainer">@color/dark_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/dark_ink</item>
+        <item name="android:colorBackground">@color/dark_bg</item>
+        <item name="colorSurface">@color/dark_surface</item>
+        <item name="colorOnSurface">@color/dark_ink</item>
+        <item name="colorOutline">@color/dark_line</item>
+        <item name="llBackground">@color/dark_bg</item>
+        <item name="llSurface">@color/dark_surface</item>
+        <item name="llSurface2">@color/dark_surface2</item>
+        <item name="llInk">@color/dark_ink</item>
+        <item name="llMuted">@color/dark_muted</item>
+        <item name="llFaint">@color/dark_faint</item>
+        <item name="llLine">@color/dark_line</item>
+        <item name="llPrimarySoft">@color/dark_primary_soft</item>
+        <item name="llGood">@color/dark_good</item>
+        <item name="llGoodSoft">@color/dark_good_soft</item>
+        <item name="llBad">@color/dark_bad</item>
+        <item name="llBadSoft">@color/dark_bad_soft</item>
+    </style>
+
+    <!-- High contrast. -->
+    <style name="Theme.LoadLift.Contrast" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/contrast_primary</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">@color/contrast_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/contrast_ink</item>
+        <item name="android:colorBackground">@color/contrast_bg</item>
+        <item name="colorSurface">@color/contrast_surface</item>
+        <item name="colorOnSurface">@color/contrast_ink</item>
+        <item name="colorOutline">@color/contrast_line</item>
+        <item name="llBackground">@color/contrast_bg</item>
+        <item name="llSurface">@color/contrast_surface</item>
+        <item name="llSurface2">@color/contrast_surface2</item>
+        <item name="llInk">@color/contrast_ink</item>
+        <item name="llMuted">@color/contrast_muted</item>
+        <item name="llFaint">@color/contrast_faint</item>
+        <item name="llLine">@color/contrast_line</item>
+        <item name="llPrimarySoft">@color/contrast_primary_soft</item>
+        <item name="llGood">@color/contrast_good</item>
+        <item name="llGoodSoft">@color/contrast_good_soft</item>
+        <item name="llBad">@color/contrast_bad</item>
+        <item name="llBadSoft">@color/contrast_bad_soft</item>
+    </style>
+
+    <!-- Shared text styles from the mockup. -->
+    <style name="LL.H1">
+        <item name="android:textSize">25sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">?attr/llInk</item>
+    </style>
+    <style name="LL.Lede">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/llMuted</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+    </style>
+    <style name="LL.Section">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/llFaint</item>
+    </style>
+    <style name="LL.RowTitle">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/llInk</item>
+    </style>
+    <style name="LL.RowSub">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/llMuted</item>
     </style>
 </resources>

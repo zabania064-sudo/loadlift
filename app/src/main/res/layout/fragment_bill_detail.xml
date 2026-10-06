@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/llBackground">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="‹ Bills"
+            style="?attr/materialButtonTextButtonStyle" />
+
+        <TextView
+            android:id="@+id/detailName"
+            style="@style/LL.H1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="6dp" />
+
+        <TextView
+            android:id="@+id/detailSource"
+            style="@style/LL.Lede"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="8dp" />
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:padding="20dp"
+            android:useDefaultMargins="true">
+
+            <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
+                <TextView style="@style/LL.Section" android:text="Amount" android:padding="0dp" />
+                <TextView android:id="@+id/detailAmount" style="@style/LL.RowTitle"
+                    android:textSize="17sp" android:layout_marginTop="4dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
+                <TextView style="@style/LL.Section" android:text="Due day" android:padding="0dp" />
+                <TextView android:id="@+id/detailDueDay" style="@style/LL.RowTitle"
+                    android:textSize="17sp" android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </GridLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="20dp">
+            <Button
+                android:id="@+id/markPaidButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Mark paid" />
+            <Button
+                android:id="@+id/deleteButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="Delete"
+                style="?attr/materialButtonOutlinedStyle" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
