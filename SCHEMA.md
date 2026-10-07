@@ -1,5 +1,5 @@
 # LoadLift — Build Schema & Status Map
-*Living doc. Updated as milestones land. Last updated: 2026-10-07 (v0.1.1-diag shipped with :crash-process crash reporter; static checks clean — all ?attr/drawables/ids resolve, DB off main thread. Awaiting real stack trace from Grimm's device to fix the v0.1.0-exact startup crash).*
+*Living doc. Updated as milestones land. Last updated: 2026-10-07 (v0.1.2-fix-startup shipped: root cause was LL_* styled TextViews missing layout_width/height — InflateException at inflation, aapt never checks. Styles now carry the params; crash reporter kept as safety net. Awaiting Grimm's on-device test; Settings crash from v0.1.0-mockup still to verify separately).*
 
 ## 1. Database schema (Room, SQLCipher-encrypted)
 
