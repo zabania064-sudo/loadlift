@@ -72,19 +72,28 @@
         <item name="llBadSoft">@color/contrast_bad_soft</item>
     </style>
 
-    <!-- Shared text styles from the mockup. -->
+    <!-- Shared text styles from the mockup.
+         layout_width/height live here because every user of these styles is a
+         full-width text block; LayoutInflater requires them at inflate time
+         (aapt does NOT check) and reads them from the styled attributes. -->
     <style name="LL_H1">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">25sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:textColor">?attr/llInk</item>
     </style>
     <style name="LL_Lede">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/llMuted</item>
         <item name="android:lineSpacingMultiplier">1.4</item>
     </style>
     <style name="LL_Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.08</item>
@@ -92,11 +101,15 @@
         <item name="android:textColor">?attr/llFaint</item>
     </style>
     <style name="LL_RowTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?attr/llInk</item>
     </style>
     <style name="LL_RowSub">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">?attr/llMuted</item>
     </style>

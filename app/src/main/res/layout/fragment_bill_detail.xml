@@ -40,12 +40,12 @@
             android:padding="20dp"
             android:useDefaultMargins="true">
 
-            <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
                 <TextView style="@style/LL_Section" android:text="Amount" android:padding="0dp" />
                 <TextView android:id="@+id/detailAmount" style="@style/LL_RowTitle"
                     android:textSize="17sp" android:layout_marginTop="4dp" />
             </LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_columnWeight="1" android:orientation="vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
                 <TextView style="@style/LL_Section" android:text="Due day" android:padding="0dp" />
                 <TextView android:id="@+id/detailDueDay" style="@style/LL_RowTitle"
                     android:textSize="17sp" android:layout_marginTop="4dp" />
