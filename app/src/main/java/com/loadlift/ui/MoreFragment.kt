@@ -50,9 +50,12 @@ class MoreFragment : Fragment() {
             "₱149/mo") { openPaywall() }
 
         // Segmented appearance
-        styleSeg(binding.segWarm, ThemePrefs.get(ctx) == ThemePrefs.WARM)
-        styleSeg(binding.segDark, ThemePrefs.get(ctx) == ThemePrefs.DARK)
-        styleSeg(binding.segContrast, ThemePrefs.get(ctx) == ThemePrefs.CONTRAST)
+        styleSeg(binding.segWarm, binding.segWarmIcon, binding.segWarmLabel,
+            ThemePrefs.get(ctx) == ThemePrefs.WARM)
+        styleSeg(binding.segDark, binding.segDarkIcon, binding.segDarkLabel,
+            ThemePrefs.get(ctx) == ThemePrefs.DARK)
+        styleSeg(binding.segContrast, binding.segContrastIcon, binding.segContrastLabel,
+            ThemePrefs.get(ctx) == ThemePrefs.CONTRAST)
         binding.segWarm.setOnClickListener { setTheme(ThemePrefs.WARM) }
         binding.segDark.setOnClickListener { setTheme(ThemePrefs.DARK) }
         binding.segContrast.setOnClickListener { setTheme(ThemePrefs.CONTRAST) }
@@ -135,18 +138,29 @@ class MoreFragment : Fragment() {
         parent.addView(row.root)
     }
 
-    private fun styleSeg(button: Button, selected: Boolean) {
+    /** Prototype .segmented: track + sliding pill. Selected pill gets the surface
+        fill and a soft shadow; icon/label tint follows selection. */
+    private fun styleSeg(
+        segment: LinearLayout, icon: android.widget.ImageView,
+        label: TextView, selected: Boolean
+    ) {
         val ctx = requireContext()
         val tv = android.util.TypedValue()
         if (selected) {
-            ctx.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true)
-            button.backgroundTintList = android.content.res.ColorStateList.valueOf(tv.data)
-            button.setTextColor(android.graphics.Color.WHITE)
+            segment.setBackgroundResource(R.drawable.seg_pill_on)
+            segment.elevation =
+                android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_DIP, 2f,
+                    resources.displayMetrics
+                )
+            ctx.theme.resolveAttribute(R.attr.llInk, tv, true)
         } else {
-            button.backgroundTintList = null
-            ctx.theme.resolveAttribute(com.google.android.material.R.attr.colorOnSurface, tv, true)
-            button.setTextColor(tv.data)
+            segment.setBackgroundResource(R.drawable.seg_pill_off)
+            segment.elevation = 0f
+            ctx.theme.resolveAttribute(R.attr.llMuted, tv, true)
         }
+        label.setTextColor(tv.data)
+        icon.setColorFilter(tv.data)
     }
 
     private fun setTheme(theme: Int) {
