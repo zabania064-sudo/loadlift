@@ -1,5 +1,5 @@
 # LoadLift — Build Schema & Status Map
-*Living doc. Updated as milestones land. Last updated: 2026-10-06 (v0.1.0-exact shipped; KNOWN ISSUE: startup crash — app stuck blinking on splash, won't open. Suspect SetupWizardActivity or new HomeFragment; needs stack trace. Grimm reports last build tonight, resume tomorrow).*
+*Living doc. Updated as milestones land. Last updated: 2026-10-07 (v0.1.1-diag shipped with :crash-process crash reporter; static checks clean — all ?attr/drawables/ids resolve, DB off main thread. Awaiting real stack trace from Grimm's device to fix the v0.1.0-exact startup crash).*
 
 ## 1. Database schema (Room, SQLCipher-encrypted)
 
