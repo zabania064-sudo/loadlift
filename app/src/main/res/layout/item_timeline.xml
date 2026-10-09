@@ -1,24 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Timeline item (prototype .titem): right-aligned time, ring dot, connecting line, body. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
     <TextView
         android:id="@+id/timelineTime"
-        android:layout_width="46dp"
+        android:layout_width="44dp"
         android:layout_height="wrap_content"
+        android:gravity="end"
         android:textSize="12sp"
-        android:textColor="?attr/llFaint" />
+        android:textStyle="bold"
+        android:textColor="?attr/llMuted"
+        android:paddingTop="2dp" />
 
-    <View
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="12dp"
-        android:background="@drawable/dot_due" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp">
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/timeline_dot" />
+
+        <View
+            android:id="@+id/timelineLine"
+            android:layout_width="2dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="6dp"
+            android:background="?attr/llLineSoft" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/timelineBody"
@@ -27,5 +47,5 @@
         android:layout_weight="1"
         android:textSize="14sp"
         android:textColor="?attr/llInk"
-        android:lineSpacingMultiplier="1.4" />
+        android:lineSpacingMultiplier="1.5" />
 </LinearLayout>

@@ -1,79 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Prototype #sheet: grab handle, sheethead, fields, primary button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="?attr/llSurface">
+    android:paddingBottom="20dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/sheet_grab" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="10dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Add a bill"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:letterSpacing="-0.03" />
+        <TextView
+            android:id="@+id/closeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textSize="18sp"
+            android:textColor="?attr/llMuted"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Add a bill"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        style="@style/LL_FieldLabel"
+        android:text="Bill name" />
+    <EditText
+        android:id="@+id/inputName"
+        style="@style/LL_FieldInput"
+        android:hint="e.g. Meralco"
+        android:inputType="text" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:hint="Bill name (e.g. Meralco)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Amount" />
+    <EditText
+        android:id="@+id/inputAmount"
+        style="@style/LL_FieldInput"
+        android:hint="e.g. 2450.50"
+        android:inputType="numberDecimal" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="Amount (e.g. 2450.50)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputAmount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="numberDecimal" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="Due day of month (1–31)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputDueDay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number" />
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Due day of month" />
+    <EditText
+        android:id="@+id/inputDueDay"
+        style="@style/LL_FieldInput"
+        android:hint="1–31"
+        android:inputType="number" />
 
     <TextView
         android:id="@+id/inputError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="8dp"
-        android:textColor="#B3261E"
+        android:textColor="?attr/llBad"
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal"
-        android:gravity="end">
-        <Button
-            android:id="@+id/cancelButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cancel"
-            style="?attr/materialButtonOutlinedStyle" />
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Save" />
-    </LinearLayout>
+    <Button
+        android:id="@+id/saveButton"
+        style="@style/LL_Btn"
+        android:text="Save bill" />
 </LinearLayout>

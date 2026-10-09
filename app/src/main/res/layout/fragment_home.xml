@@ -34,13 +34,17 @@
             android:text="Bills being watched"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
         <LinearLayout
             android:id="@+id/homeBills"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
         <TextView
             android:id="@+id/billDisclosure"
             android:layout_width="match_parent"
@@ -57,12 +61,16 @@
             android:text="Reminders"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
         <LinearLayout
             android:id="@+id/homeReminders"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
     </LinearLayout>
 </ScrollView>

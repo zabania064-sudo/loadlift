@@ -1,49 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Prototype #sheet: grab handle, sheethead, fields, primary button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="?attr/llSurface">
+    android:paddingBottom="20dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Add a reminder"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:hint="What should I remind you about?">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="When?"
-        android:textStyle="bold"
-        android:textSize="14sp" />
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/sheet_grab" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="10dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Add a reminder"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:letterSpacing="-0.03" />
+        <TextView
+            android:id="@+id/closeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textSize="18sp"
+            android:textColor="?attr/llMuted"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Reminder" />
+    <EditText
+        android:id="@+id/inputTitle"
+        style="@style/LL_FieldInput"
+        android:hint="What should I remind you about?"
+        android:inputType="text" />
+
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="When?" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp">
         <Button
             android:id="@+id/quick1h"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="In 1 hour"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:background="@drawable/ll_btn_ghost"
+            android:textColor="?attr/llInk"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
         <Button
             android:id="@+id/quickTomorrow"
             android:layout_width="0dp"
@@ -51,21 +82,37 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Tomorrow 8am"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:background="@drawable/ll_btn_ghost"
+            android:textColor="?attr/llInk"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
     </LinearLayout>
 
     <Button
         android:id="@+id/pickCustom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="8dp"
         android:text="Pick date &amp; time…"
-        style="?attr/materialButtonOutlinedStyle" />
+        android:background="@drawable/ll_btn_ghost"
+        android:textColor="?attr/llInk"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textAllCaps="false"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp" />
 
     <TextView
         android:id="@+id/chosenWhen"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="8dp"
         android:text="Not set yet"
         android:textColor="?attr/llMuted"
@@ -75,28 +122,15 @@
         android:id="@+id/inputError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="8dp"
-        android:textColor="#B3261E"
+        android:textColor="?attr/llBad"
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal"
-        android:gravity="end">
-        <Button
-            android:id="@+id/cancelButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cancel"
-            style="?attr/materialButtonOutlinedStyle" />
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Save" />
-    </LinearLayout>
+    <Button
+        android:id="@+id/saveButton"
+        style="@style/LL_Btn"
+        android:text="Save reminder" />
 </LinearLayout>

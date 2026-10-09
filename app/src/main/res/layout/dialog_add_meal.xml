@@ -1,87 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Prototype #sheet: grab handle, sheethead, fields, primary button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="?attr/llSurface">
+    android:paddingBottom="20dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/sheet_grab" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Add a meal"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="10dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Add a meal"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:letterSpacing="-0.03" />
+        <TextView
+            android:id="@+id/closeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textSize="18sp"
+            android:textColor="?attr/llMuted"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/mealDayLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:textColor="?attr/llMuted" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Meal name (e.g. Chicken adobo)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputMealName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Meal" />
+    <EditText
+        android:id="@+id/inputMealName"
+        style="@style/LL_FieldInput"
+        android:hint="e.g. Chicken adobo"
+        android:inputType="text" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="Brief steps / notes (optional)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputMealNotes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minLines="2" />
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Brief steps / notes (optional)" />
+    <EditText
+        android:id="@+id/inputMealNotes"
+        style="@style/LL_FieldInput"
+        android:hint="How to make it"
+        android:inputType="textMultiLine"
+        android:minLines="2" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="Estimated cost, ₱ (optional)">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputMealCost"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="numberDecimal" />
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        style="@style/LL_FieldLabel"
+        android:text="Estimated cost, ₱ (optional)" />
+    <EditText
+        android:id="@+id/inputMealCost"
+        style="@style/LL_FieldInput"
+        android:hint="e.g. 120"
+        android:inputType="numberDecimal" />
 
     <TextView
         android:id="@+id/inputError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginTop="8dp"
-        android:textColor="#B3261E"
+        android:textColor="?attr/llBad"
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal"
-        android:gravity="end">
-        <Button
-            android:id="@+id/cancelButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cancel"
-            style="?attr/materialButtonOutlinedStyle" />
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Save" />
-    </LinearLayout>
+    <Button
+        android:id="@+id/saveButton"
+        style="@style/LL_Btn"
+        android:text="Save meal" />
 </LinearLayout>

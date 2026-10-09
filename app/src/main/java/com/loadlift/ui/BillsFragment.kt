@@ -94,9 +94,19 @@ class BillsFragment : Fragment() {
         styleChip(binding.chipPaid, f == Filter.PAID)
     }
 
+    /** Prototype .chip: ink fill when on, hairline surface when off. */
     private fun styleChip(button: android.widget.Button, selected: Boolean) {
-        // Filled vs outlined is controlled by background tint; keep simple: alpha cue + text.
-        button.alpha = if (selected) 1f else 0.75f
+        val ctx = requireContext()
+        val tv = android.util.TypedValue()
+        if (selected) {
+            button.setBackgroundResource(R.drawable.chip_on)
+            ctx.theme.resolveAttribute(R.attr.llBackground, tv, true)
+            button.setTextColor(tv.data)
+        } else {
+            button.setBackgroundResource(R.drawable.chip_off)
+            ctx.theme.resolveAttribute(R.attr.llMuted, tv, true)
+            button.setTextColor(tv.data)
+        }
     }
 
     private fun loadBills() {

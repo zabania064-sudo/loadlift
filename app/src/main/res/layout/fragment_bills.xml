@@ -27,21 +27,46 @@
             android:id="@+id/chipAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="All" />
+            android:text="All"
+            android:background="@drawable/chip_off"
+            android:textColor="?attr/llMuted"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp" />
         <Button
             android:id="@+id/chipDueSoon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="Due soon"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:background="@drawable/chip_off"
+            android:textColor="?attr/llMuted"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp" />
         <Button
             android:id="@+id/chipPaid"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="Paid"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:background="@drawable/chip_off"
+            android:textColor="?attr/llMuted"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp" />
         <Space
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -63,19 +88,27 @@
         android:paddingTop="16dp"
         android:visibility="gone" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="?attr/llLine" />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/billsList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="8dp" />
+        android:layout_weight="1" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="?attr/llLine" />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/billsCalendar"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="8dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:visibility="gone" />

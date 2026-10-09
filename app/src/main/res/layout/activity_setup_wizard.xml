@@ -58,12 +58,16 @@
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
                     android:paddingTop="8dp" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:background="?attr/llLine" />
                 <LinearLayout
                     android:id="@+id/personaRows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="?attr/llSurface" />
+                    android:background="@android:color/transparent" />
             </LinearLayout>
 
             <!-- Step 3: location -->
@@ -85,12 +89,16 @@
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
                     android:paddingTop="8dp" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:background="?attr/llLine" />
                 <LinearLayout
                     android:id="@+id/locationRows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="?attr/llSurface" />
+                    android:background="@android:color/transparent" />
             </LinearLayout>
 
             <!-- Step 4: household -->
@@ -213,15 +221,17 @@
         android:padding="20dp">
         <Button
             android:id="@+id/primaryButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/LL_Btn"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="0dp"
+            android:layout_marginTop="0dp"
             android:text="Next" />
         <Button
             android:id="@+id/skipButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/LL_Btn_Ghost"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="0dp"
             android:layout_marginTop="8dp"
-            android:text="Skip setup"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:text="Skip setup" />
     </LinearLayout>
 </LinearLayout>

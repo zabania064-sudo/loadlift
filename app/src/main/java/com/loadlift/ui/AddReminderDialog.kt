@@ -6,11 +6,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.DialogFragment
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.data.db.ReminderEntity
+import com.loadlift.R
 import com.loadlift.databinding.DialogAddReminderBinding
 import com.loadlift.notify.ReminderAlarmScheduler
 import kotlinx.coroutines.launch
@@ -21,7 +22,9 @@ import java.util.Date
 import java.util.Locale
 
 /** Manual reminder entry with basic exact-alarm scheduling. Escalation = smart layer. */
-class AddReminderDialog : DialogFragment() {
+class AddReminderDialog : BottomSheetDialogFragment() {
+
+    override fun getTheme(): Int = R.style.LL_SheetDialog
 
     private var _binding: DialogAddReminderBinding? = null
     private val binding get() = _binding!!
@@ -48,7 +51,7 @@ class AddReminderDialog : DialogFragment() {
             renderWhen()
         }
         binding.pickCustom.setOnClickListener { pickCustom() }
-        binding.cancelButton.setOnClickListener { dismiss() }
+        binding.closeButton.setOnClickListener { dismiss() }
         binding.saveButton.setOnClickListener { save() }
     }
 
@@ -68,41 +71,4 @@ class AddReminderDialog : DialogFragment() {
         binding.chosenWhen.text = fmt.format(Date(triggerAt))
     }
 
-    override fun onStart() {
-        super.onStart()
-        // Dialog windows default to wrap-content width — force full width.
-        dialog?.window?.setLayout(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-    }
-
-    private fun save() {
-        val title = binding.inputTitle.text.toString().trim()
-        val error = when {
-            title.isEmpty() -> "What should I remind you about?"
-            triggerAt <= System.currentTimeMillis() -> "Pick a time in the future."
-            else -> null
-        }
-        if (error != null) {
-            binding.inputError.text = error
-            binding.inputError.visibility = View.VISIBLE
-            return
-        }
-        lifecycleScope.launch {
-            val id = withContext(DbWriteQueue.dispatcher) {
-                DatabaseProvider.get(requireContext()).reminderDao().upsert(
-                    ReminderEntity(title = title, triggerAt = triggerAt)
-                )
-            }
-            ReminderAlarmScheduler.schedule(requireContext(), id, triggerAt)
-            onSaved?.invoke()
-            dismiss()
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
 }

@@ -7,10 +7,8 @@ import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
@@ -32,6 +30,29 @@ class MoreFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.appbar.appbarTitle.text = "Settings"
+
+        // Inline controls (prototype .sliderbox / .stepper) write straight to Prefs.
+        binding.leadSlider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) {
+                Prefs.setInt(requireContext(), Prefs.KEY_LEAD, value.toInt())
+                binding.leadValue.text = "${value.toInt()} min"
+            }
+        }
+        binding.budgetSlider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) {
+                Prefs.setInt(requireContext(), Prefs.KEY_BUDGET, value.toInt())
+                binding.budgetValue.text = MoneyFormat.format(value.toInt() * 100L, "PHP")
+            }
+        }
+        binding.famMinus.setOnClickListener { stepFamily(-1) }
+        binding.famPlus.setOnClickListener { stepFamily(1) }
+    }
+
+    private fun stepFamily(delta: Int) {
+        val ctx = requireContext()
+        val n = (Prefs.getInt(ctx, Prefs.KEY_FAMILY, 4) + delta).coerceIn(1, 12)
+        Prefs.setInt(ctx, Prefs.KEY_FAMILY, n)
+        binding.famValue.text = n.toString()
     }
 
     override fun onResume() {
@@ -43,11 +64,11 @@ class MoreFragment : Fragment() {
         val ctx = requireContext()
         val inflater = LayoutInflater.from(ctx)
 
-        // Upgrade row
+        // Upgrade row (prototype: .rv in primary for the price)
         binding.upgradeRow.removeAllViews()
         addRow(inflater, binding.upgradeRow, R.drawable.ic_nav_bills,
             "Upgrade to Plus", "Subscriptions, occasions, medicine cabinet, more",
-            "₱149/mo") { openPaywall() }
+            "₱149/mo", valuePrimary = true) { openPaywall() }
 
         // Segmented appearance
         styleSeg(binding.segWarm, binding.segWarmIcon, binding.segWarmLabel,
@@ -60,7 +81,7 @@ class MoreFragment : Fragment() {
         binding.segDark.setOnClickListener { setTheme(ThemePrefs.DARK) }
         binding.segContrast.setOnClickListener { setTheme(ThemePrefs.CONTRAST) }
 
-        // Alarms
+        // Alarms (prototype: rows + lead-time sliderbox)
         binding.alarmRows.removeAllViews()
         addRow(inflater, binding.alarmRows, R.drawable.ic_nav_reminders,
             "Repeat", "How often a can't-ignore alarm nags",
@@ -68,19 +89,16 @@ class MoreFragment : Fragment() {
         addRow(inflater, binding.alarmRows, R.drawable.ic_nav_reminders,
             "Ringtone", "Sound for alarms",
             Prefs.getString(ctx, Prefs.KEY_RINGTONE, Prefs.RINGTONES[0])) { pickRingtone() }
-        addRow(inflater, binding.alarmRows, R.drawable.ic_nav_reminders,
-            "Alarm lead time", "How early the first alarm fires before the due time.",
-            "${Prefs.getInt(ctx, Prefs.KEY_LEAD, 15)} min") { pickLead() }
+        val lead = Prefs.getInt(ctx, Prefs.KEY_LEAD, 15)
+        binding.leadSlider.value = lead.toFloat()
+        binding.leadValue.text = "$lead min"
 
-        // Household defaults
-        binding.householdRows.removeAllViews()
-        addRow(inflater, binding.householdRows, R.drawable.ic_nav_meals,
-            "Family size", "People eating at home",
-            Prefs.getInt(ctx, Prefs.KEY_FAMILY, 4).toString()) { pickFamily() }
+        // Household defaults (prototype: stepper + budget slider + rows)
+        binding.famValue.text = Prefs.getInt(ctx, Prefs.KEY_FAMILY, 4).toString()
         val budget = Prefs.getInt(ctx, Prefs.KEY_BUDGET, 3500)
-        addRow(inflater, binding.householdRows, R.drawable.ic_nav_meals,
-            "Weekly food budget", "",
-            MoneyFormat.format(budget * 100L, "PHP")) { pickBudget() }
+        binding.budgetSlider.value = budget.toFloat()
+        binding.budgetValue.text = MoneyFormat.format(budget * 100L, "PHP")
+        binding.householdRows.removeAllViews()
         addRow(inflater, binding.householdRows, R.drawable.ic_nav_meals,
             "Cooking skill", "Sets how detailed recipes get",
             Prefs.getString(ctx, Prefs.KEY_SKILL, Prefs.SKILLS[0])) { pickSkill() }
@@ -114,10 +132,12 @@ class MoreFragment : Fragment() {
         binding.aboutRows.addView(prow.root)
     }
 
-    /** Row with a right-side value (mockup .rv). */
+    /** Row with a right-side value (prototype .rv: muted, 14sp/600;
+        primary only for the upgrade price). */
     private fun addRow(
         inflater: LayoutInflater, parent: LinearLayout,
-        icon: Int, title: String, sub: String, value: String, onTap: () -> Unit
+        icon: Int, title: String, sub: String, value: String,
+        valuePrimary: Boolean = false, onTap: () -> Unit
     ) {
         val row = ItemSummaryRowBinding.inflate(inflater, parent, false)
         row.rowIcon.setImageResource(icon)
@@ -129,7 +149,10 @@ class MoreFragment : Fragment() {
             textSize = 14f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             val tv = android.util.TypedValue()
-            requireContext().theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true)
+            requireContext().theme.resolveAttribute(
+                if (valuePrimary) androidx.appcompat.R.attr.colorPrimary else R.attr.llMuted,
+                tv, true
+            )
             setTextColor(tv.data)
             setPadding(0, 0, 8, 0)
         }
@@ -208,92 +231,8 @@ class MoreFragment : Fragment() {
         Prefs.setString(requireContext(), Prefs.KEY_LOCATION, it)
     }
 
-    private fun pickLead() {
-        val ctx = requireContext()
-        val current = Prefs.getInt(ctx, Prefs.KEY_LEAD, 15)
-        val seek = SeekBar(ctx).apply { max = 55; progress = (current - 5).coerceIn(0, 55) }
-        val label = TextView(ctx).apply {
-            text = "$current min"; textSize = 18f
-            setPadding(48, 24, 48, 0)
-        }
-        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { label.text = "${p + 5} min" }
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) {}
-        })
-        val layout = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(label); addView(seek); setPadding(24, 0, 24, 0)
-        }
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("Alarm lead time")
-            .setView(layout)
-            .setPositiveButton("Save") { d, _ ->
-                Prefs.setInt(ctx, Prefs.KEY_LEAD, seek.progress + 5); d.dismiss(); render()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
 
-    private fun pickBudget() {
-        val ctx = requireContext()
-        val current = Prefs.getInt(ctx, Prefs.KEY_BUDGET, 3500)
-        val seek = SeekBar(ctx).apply { max = 38; progress = ((current - 1000) / 500).coerceIn(0, 38) }
-        val label = TextView(ctx).apply {
-            text = MoneyFormat.format(current * 100L, "PHP"); textSize = 18f
-            setPadding(48, 24, 48, 0)
-        }
-        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
-                label.text = MoneyFormat.format((1000 + p * 500) * 100L, "PHP")
-            }
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) {}
-        })
-        val layout = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(label); addView(seek); setPadding(24, 0, 24, 0)
-        }
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("Weekly food budget")
-            .setView(layout)
-            .setPositiveButton("Save") { d, _ ->
-                Prefs.setInt(ctx, Prefs.KEY_BUDGET, 1000 + seek.progress * 500); d.dismiss(); render()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
 
-    private fun pickFamily() {
-        val ctx = requireContext()
-        var n = Prefs.getInt(ctx, Prefs.KEY_FAMILY, 4)
-        val label = TextView(ctx).apply {
-            text = n.toString(); textSize = 34f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, 24, 0, 24)
-        }
-        val minus = Button(ctx).apply { text = "−"; textSize = 22f }
-        val plus = Button(ctx).apply { text = "+"; textSize = 22f }
-        minus.setOnClickListener { n = (n - 1).coerceAtLeast(1); label.text = n.toString() }
-        plus.setOnClickListener { n = (n + 1).coerceAtMost(12); label.text = n.toString() }
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER
-            addView(minus); addView(label); addView(plus)
-        }
-        (label.layoutParams as LinearLayout.LayoutParams).apply {
-            marginStart = 48; marginEnd = 48
-        }
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("Family size")
-            .setView(row)
-            .setPositiveButton("Save") { d, _ ->
-                Prefs.setInt(ctx, Prefs.KEY_FAMILY, n); d.dismiss(); render()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
 
     private fun pickDiet() {
         val ctx = requireContext()

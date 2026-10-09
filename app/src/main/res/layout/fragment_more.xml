@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Settings (prototype s-settings): upgrade row, appearance, alarms (rows + slider),
+     household (stepper + slider + rows), sources, about. Rows are flat w/ hairlines. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/llBackground">
@@ -19,7 +22,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_marginTop="4dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
 
         <TextView
             style="@style/LL_Section"
@@ -119,26 +122,210 @@
             android:text="Alarms"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
         <LinearLayout
             android:id="@+id/alarmRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
+
+        <!-- Prototype .sliderbox: alarm lead time -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="14dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Alarm lead time"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llInk" />
+                <TextView
+                    android:id="@+id/leadValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llMuted" />
+            </LinearLayout>
+            <com.google.android.material.slider.Slider
+                android:id="@+id/leadSlider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="5"
+                android:valueTo="60"
+                android:stepSize="5"
+                app:trackHeight="6dp"
+                app:trackColorActive="?attr/llLine"
+                app:trackColorInactive="?attr/llLine"
+                app:thumbRadius="11dp"
+                app:thumbColor="@android:color/white"
+                app:thumbStrokeColor="?attr/colorPrimary"
+                app:thumbStrokeWidth="2dp"
+                app:tickColorActive="@android:color/transparent"
+                app:tickColorInactive="@android:color/transparent" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:text="How early the first alarm fires before the due time."
+                android:textSize="12.5sp"
+                android:textColor="?attr/llFaint"
+                android:lineSpacingMultiplier="1.55" />
+        </LinearLayout>
 
         <TextView
             style="@style/LL_Section"
             android:text="Household defaults"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
+        <!-- Prototype .switchline: family size with inline stepper -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Family size"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llInk" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="People eating at home"
+                    android:textSize="13sp"
+                    android:textColor="?attr/llMuted" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/stepper_bg">
+                <TextView
+                    android:id="@+id/famMinus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:text="−"
+                    android:textSize="20sp"
+                    android:textColor="?attr/colorPrimary"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <TextView
+                    android:id="@+id/famValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="46dp"
+                    android:gravity="center"
+                    android:text="4"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llInk" />
+                <TextView
+                    android:id="@+id/famPlus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textSize="20sp"
+                    android:textColor="?attr/colorPrimary"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Prototype .sliderbox: weekly food budget -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Weekly food budget"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llInk" />
+                <TextView
+                    android:id="@+id/budgetValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/llMuted" />
+            </LinearLayout>
+            <com.google.android.material.slider.Slider
+                android:id="@+id/budgetSlider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="1000"
+                android:valueTo="10000"
+                android:stepSize="100"
+                app:trackHeight="6dp"
+                app:trackColorActive="?attr/llLine"
+                app:trackColorInactive="?attr/llLine"
+                app:thumbRadius="11dp"
+                app:thumbColor="@android:color/white"
+                app:thumbStrokeColor="?attr/colorPrimary"
+                app:thumbStrokeWidth="2dp"
+                app:tickColorActive="@android:color/transparent"
+                app:tickColorInactive="@android:color/transparent" />
+        </LinearLayout>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/llLine" />
+
         <LinearLayout
             android:id="@+id/householdRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
 
         <TextView
             style="@style/LL_Section"
@@ -152,25 +339,33 @@
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
             android:paddingTop="6dp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
         <LinearLayout
             android:id="@+id/sourceRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
 
         <TextView
             style="@style/LL_Section"
             android:text="About"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="?attr/llLine" />
         <LinearLayout
             android:id="@+id/aboutRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llSurface" />
+            android:background="@android:color/transparent" />
     </LinearLayout>
 </ScrollView>

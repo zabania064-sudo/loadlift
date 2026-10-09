@@ -80,19 +80,24 @@ class HomeFragment : Fragment() {
         val tl = binding.timeline
         tl.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
-        addTimeline(inflater, tl, "Now",
-            "<b>Today.</b> $billCount bills on watch, $remCount reminders.")
-        nextBill?.let { addTimeline(inflater, tl, "Bills", "<b>Next bill:</b> $it.") }
+        val items = mutableListOf(
+            "Now" to "<b>Today.</b> $billCount bills on watch, $remCount reminders."
+        )
+        nextBill?.let { items += "Bills" to "<b>Next bill:</b> $it." }
         nextRem?.let {
             val fmt = SimpleDateFormat("h:mm a", Locale.getDefault())
-            addTimeline(inflater, tl, fmt.format(Date(it.triggerAt)), "<b>${it.title}</b>")
+            items += fmt.format(Date(it.triggerAt)) to "<b>${it.title}</b>"
+        }
+        items.forEachIndexed { i, (time, body) ->
+            addTimeline(inflater, tl, time, body, i == items.lastIndex)
         }
     }
 
-    private fun addTimeline(inflater: LayoutInflater, parent: LinearLayout, time: String, bodyHtml: String) {
+    private fun addTimeline(inflater: LayoutInflater, parent: LinearLayout, time: String, bodyHtml: String, last: Boolean) {
         val row = ItemTimelineBinding.inflate(inflater, parent, false)
         row.timelineTime.text = time
         row.timelineBody.text = Html.fromHtml(bodyHtml, Html.FROM_HTML_MODE_LEGACY)
+        row.timelineLine.visibility = if (last) View.GONE else View.VISIBLE
         parent.addView(row.root)
     }
 
