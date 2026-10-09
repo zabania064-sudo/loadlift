@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
     /** Prototype .tab.on: active tab tinted primary, the rest faint. */
     private fun setActiveTab(tabId: Int) {
         val tv = TypedValue()
-        theme.resolveAttribute(R.attr.colorPrimary, tv, true)
+        theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true)
         val active = tv.data
         theme.resolveAttribute(R.attr.llFaint, tv, true)
         val inactive = tv.data

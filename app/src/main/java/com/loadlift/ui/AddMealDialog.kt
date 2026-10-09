@@ -37,4 +37,37 @@ class AddMealDialog : BottomSheetDialogFragment() {
         binding.saveButton.setOnClickListener { save() }
     }
 
+
+    private fun save() {
+        val name = binding.inputMealName.text.toString().trim()
+        val notes = binding.inputMealNotes.text.toString().trim()
+        val costInput = binding.inputMealCost.text.toString().trim()
+        val costMinor = if (costInput.isEmpty()) null else MoneyFormat.parseToMinor(costInput)
+
+        val error = when {
+            name.isEmpty() -> "Give the meal a name."
+            costInput.isNotEmpty() && costMinor == null -> "Enter a valid cost, e.g. 150.00."
+            else -> null
+        }
+        if (error != null) {
+            binding.inputError.text = error
+            binding.inputError.visibility = View.VISIBLE
+            return
+        }
+
+        lifecycleScope.launch {
+            withContext(DbWriteQueue.dispatcher) {
+                DatabaseProvider.get(requireContext()).mealDao().insert(
+                    MealEntity(dayOfWeek = dayOfWeek, name = name, notes = notes, estimatedCostMinor = costMinor)
+                )
+            }
+            onSaved?.invoke()
+            dismiss()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 }

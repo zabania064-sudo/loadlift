@@ -71,4 +71,33 @@ class AddReminderDialog : BottomSheetDialogFragment() {
         binding.chosenWhen.text = fmt.format(Date(triggerAt))
     }
 
+
+    private fun save() {
+        val title = binding.inputTitle.text.toString().trim()
+        val error = when {
+            title.isEmpty() -> "What should I remind you about?"
+            triggerAt <= System.currentTimeMillis() -> "Pick a time in the future."
+            else -> null
+        }
+        if (error != null) {
+            binding.inputError.text = error
+            binding.inputError.visibility = View.VISIBLE
+            return
+        }
+        lifecycleScope.launch {
+            val id = withContext(DbWriteQueue.dispatcher) {
+                DatabaseProvider.get(requireContext()).reminderDao().upsert(
+                    ReminderEntity(title = title, triggerAt = triggerAt)
+                )
+            }
+            ReminderAlarmScheduler.schedule(requireContext(), id, triggerAt)
+            onSaved?.invoke()
+            dismiss()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 }

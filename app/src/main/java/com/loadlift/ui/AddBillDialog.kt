@@ -34,4 +34,44 @@ class AddBillDialog : BottomSheetDialogFragment() {
         binding.saveButton.setOnClickListener { save() }
     }
 
+
+    private fun save() {
+        val name = binding.inputName.text.toString().trim()
+        val amountMinor = MoneyFormat.parseToMinor(binding.inputAmount.text.toString())
+        val dueDay = binding.inputDueDay.text.toString().trim().toIntOrNull()
+
+        val error = when {
+            name.isEmpty() -> "Give the bill a name."
+            amountMinor == null -> "Enter a valid amount, e.g. 2450.50."
+            dueDay == null || dueDay !in 1..31 -> "Due day must be 1–31."
+            else -> null
+        }
+        if (error != null) {
+            binding.inputError.text = error
+            binding.inputError.visibility = View.VISIBLE
+            return
+        }
+
+        lifecycleScope.launch {
+            withContext(DbWriteQueue.dispatcher) {
+                DatabaseProvider.get(requireContext()).billDao().upsert(
+                    BillEntity(
+                        name = name,
+                        amountMinor = amountMinor!!,
+                        currencyCode = "PHP",
+                        dueDay = dueDay!!,
+                        sourcePackage = "manual",
+                        detectedAt = System.currentTimeMillis()
+                    )
+                )
+            }
+            onSaved?.invoke()
+            dismiss()
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 }
