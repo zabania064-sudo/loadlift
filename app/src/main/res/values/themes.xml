@@ -18,6 +18,8 @@
         <item name="llFaint">@color/warm_faint</item>
         <item name="llLine">@color/warm_line</item>
         <item name="llLineSoft">@color/warm_line_soft</item>
+        <item name="llWarn">@color/warm_warn</item>
+        <item name="llWarnSoft">@color/warm_warn_soft</item>
         <item name="llPrimarySoft">@color/warm_primary_soft</item>
         <item name="llGood">@color/warm_good</item>
         <item name="llGoodSoft">@color/warm_good_soft</item>
@@ -43,6 +45,8 @@
         <item name="llFaint">@color/dark_faint</item>
         <item name="llLine">@color/dark_line</item>
         <item name="llLineSoft">@color/dark_line_soft</item>
+        <item name="llWarn">@color/dark_warn</item>
+        <item name="llWarnSoft">@color/dark_warn_soft</item>
         <item name="llPrimarySoft">@color/dark_primary_soft</item>
         <item name="llGood">@color/dark_good</item>
         <item name="llGoodSoft">@color/dark_good_soft</item>
@@ -68,6 +72,8 @@
         <item name="llFaint">@color/contrast_faint</item>
         <item name="llLine">@color/contrast_line</item>
         <item name="llLineSoft">@color/contrast_line_soft</item>
+        <item name="llWarn">@color/contrast_warn</item>
+        <item name="llWarnSoft">@color/contrast_warn_soft</item>
         <item name="llPrimarySoft">@color/contrast_primary_soft</item>
         <item name="llGood">@color/contrast_good</item>
         <item name="llGoodSoft">@color/contrast_good_soft</item>

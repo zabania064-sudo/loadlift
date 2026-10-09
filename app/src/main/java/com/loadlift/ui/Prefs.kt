@@ -16,6 +16,9 @@ object Prefs {
     const val KEY_SKILL = "cooking_skill"
     const val KEY_DIET = "dietary_needs"
 
+    // Meals
+    const val KEY_WEEKEND = "plan_weekend"
+
     // Alarms
     const val KEY_REPEAT = "alarm_repeat"
     const val KEY_RINGTONE = "alarm_ringtone"
@@ -48,4 +51,10 @@ object Prefs {
 
     fun setInt(ctx: Context, key: String, value: Int) =
         prefs(ctx).edit().putInt(key, value).apply()
+
+    fun getBoolean(ctx: Context, key: String, def: Boolean): Boolean =
+        prefs(ctx).getBoolean(key, def)
+
+    fun setBoolean(ctx: Context, key: String, value: Boolean) =
+        prefs(ctx).edit().putBoolean(key, value).apply()
 }

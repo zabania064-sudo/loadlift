@@ -48,7 +48,7 @@ class BillsFragment : Fragment() {
             setImageResource(R.drawable.ic_add)
             setOnClickListener { openAddDialog() }
         }
-        binding.billsLede.text = "Every bill in one place."
+        binding.billsLede.text = "Bills detected from your notifications."
         binding.billDisclosure2.text =
             "Bill watcher reads your notifications on this phone. Raw messages are never stored."
         listAdapter = BillAdapter(emptyList(), onTap = { openDetail(it) })
@@ -63,18 +63,36 @@ class BillsFragment : Fragment() {
         binding.chipDueSoon.setOnClickListener { setFilter(Filter.DUE_SOON) }
         binding.chipPaid.setOnClickListener { setFilter(Filter.PAID) }
 
-        binding.appbar.appbarAction2.apply {
-            visibility = View.VISIBLE
-            setImageResource(R.drawable.ic_calendar)
-            setOnClickListener { toggleView() }
-        }
+        styleViewSeg()
+        binding.segList.setOnClickListener { setShowingCalendar(false) }
+        binding.segCalendar.setOnClickListener { setShowingCalendar(true) }
     }
 
-    private fun toggleView() {
-        showingCalendar = !showingCalendar
-        binding.appbar.appbarAction2.setImageResource(
-            if (showingCalendar) R.drawable.ic_list else R.drawable.ic_calendar
-        )
+    /** Prototype List/Calendar segmented: sliding pill on the active view. */
+    private fun styleViewSeg() {
+        val ctx = requireContext()
+        val tv = android.util.TypedValue()
+        listOf(binding.segList to !showingCalendar, binding.segCalendar to showingCalendar)
+            .forEach { (seg, selected) ->
+                if (selected) {
+                    seg.setBackgroundResource(R.drawable.seg_pill_on)
+                    seg.elevation = android.util.TypedValue.applyDimension(
+                        android.util.TypedValue.COMPLEX_UNIT_DIP, 2f,
+                        resources.displayMetrics
+                    )
+                    ctx.theme.resolveAttribute(R.attr.llInk, tv, true)
+                } else {
+                    seg.setBackgroundResource(R.drawable.seg_pill_off)
+                    seg.elevation = 0f
+                    ctx.theme.resolveAttribute(R.attr.llMuted, tv, true)
+                }
+                seg.setTextColor(tv.data)
+            }
+    }
+
+    private fun setShowingCalendar(calendar: Boolean) {
+        showingCalendar = calendar
+        styleViewSeg()
         binding.billsList.visibility = if (showingCalendar) View.GONE else View.VISIBLE
         binding.billsCalendar.visibility = if (showingCalendar) View.VISIBLE else View.GONE
         binding.billsMonthLabel.visibility = if (showingCalendar) View.VISIBLE else View.GONE

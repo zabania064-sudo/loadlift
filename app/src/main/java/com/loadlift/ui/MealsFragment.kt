@@ -14,14 +14,16 @@ import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.data.db.MealEntity
 import com.loadlift.databinding.FragmentMealsBinding
 import com.loadlift.databinding.ItemMealBinding
-import com.loadlift.databinding.ItemSummaryRowBinding
 import com.loadlift.databinding.SectionDayMealsBinding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 /**
- * M5: weekly meal planner, manual entries only.
- * Price-table estimates + auto-suggestions land with the smart layer.
+ * Meals (prototype): weekly total, grocery Plus button, weekend toggle, day cards.
+ * Manual entries only — price-table estimates land with the smart layer.
  */
 class MealsFragment : Fragment() {
     private var _binding: FragmentMealsBinding? = null
@@ -43,20 +45,13 @@ class MealsFragment : Fragment() {
                 (activity as? com.loadlift.MainActivity)?.selectTab(com.loadlift.R.id.nav_more)
             }
         }
-        val fam = Prefs.getInt(requireContext(), Prefs.KEY_FAMILY, 4)
-        binding.mealsLede.text = "Cooking for $fam."
-        renderGroceryLocked()
-    }
-
-    private fun renderGroceryLocked() {
-        val inflater = LayoutInflater.from(requireContext())
-        binding.groceryLocked.removeAllViews()
-        val row = ItemSummaryRowBinding.inflate(inflater, binding.groceryLocked, false)
-        row.rowIcon.setImageResource(com.loadlift.R.drawable.ic_nav_meals)
-        row.rowTitle.text = "Grocery list"
-        row.rowSub.text = "Plus · auto-built from your week"
-        row.rowContent.setOnClickListener { openPaywall() }
-        binding.groceryLocked.addView(row.root)
+        binding.groceryButton.setOnClickListener { openPaywall() }
+        val showWeekend = Prefs.getBoolean(requireContext(), Prefs.KEY_WEEKEND, true)
+        binding.weekendSwitch.isChecked = showWeekend
+        binding.weekendSwitch.setOnCheckedChangeListener { _, checked ->
+            Prefs.setBoolean(requireContext(), Prefs.KEY_WEEKEND, checked)
+            load()
+        }
     }
 
     private fun openPaywall() {
@@ -81,30 +76,49 @@ class MealsFragment : Fragment() {
     }
 
     private fun renderWeek(meals: List<MealEntity>) {
+        val showWeekend = Prefs.getBoolean(requireContext(), Prefs.KEY_WEEKEND, true)
+
+        // Weekly total from entered costs.
+        val total = meals.filter {
+            showWeekend || it.dayOfWeek in 1..5
+        }.mapNotNull { it.estimatedCostMinor }.sum()
+        binding.weekTotal.text = if (total > 0) {
+            "This week ≈ ${MoneyFormat.format(total, "PHP")}"
+        } else {
+            "This week ≈ —"
+        }
+
         val container = binding.weekContainer
         container.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
+        val monday = mondayOfThisWeek()
+        val dateFmt = SimpleDateFormat("MMM d", Locale.getDefault())
         days.forEachIndexed { index, dayName ->
             val dayNum = index + 1 // 1 = Monday
-            val section = SectionDayMealsBinding.inflate(inflater, container, false)
-            section.dayTitle.text = dayName
+            if (dayNum > 5 && !showWeekend) return@forEachIndexed
+            val card = SectionDayMealsBinding.inflate(inflater, container, false)
+            card.dayTitle.text = dayName
+            val date = (monday.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, index) }
+            card.dayDate.text = dateFmt.format(date.time)
             val dayMeals = meals.filter { it.dayOfWeek == dayNum }
+            val dayTotal = dayMeals.mapNotNull { it.estimatedCostMinor }.sum()
+            if (dayTotal > 0) {
+                card.dayCost.visibility = View.VISIBLE
+                card.dayCost.text = "≈ ${MoneyFormat.format(dayTotal, "PHP")}"
+            }
             if (dayMeals.isEmpty()) {
                 val empty = TextView(requireContext()).apply {
                     text = "Nothing planned."
                     val tv = android.util.TypedValue()
-                    requireContext().theme.resolveAttribute(
-                        resources.getIdentifier("llMuted", "attr", requireContext().packageName),
-                        tv, true
-                    )
+                    requireContext().theme.resolveAttribute(R.attr.llMuted, tv, true)
                     setTextColor(tv.data)
                     textSize = 13f
                     setPadding(0, 4, 0, 8)
                 }
-                section.mealsContainer.addView(empty)
+                card.mealsContainer.addView(empty)
             } else {
                 dayMeals.forEach { meal ->
-                    val row = ItemMealBinding.inflate(inflater, section.mealsContainer, false)
+                    val row = ItemMealBinding.inflate(inflater, card.mealsContainer, false)
                     row.mealName.text = meal.name
                     row.mealNotes.text = meal.notes
                     row.mealNotes.visibility = if (meal.notes.isBlank()) View.GONE else View.VISIBLE
@@ -112,17 +126,24 @@ class MealsFragment : Fragment() {
                     row.mealCost.text = if (cost != null) "≈ ${MoneyFormat.format(cost, "PHP")}" else ""
                     row.mealCost.visibility = if (cost != null) View.VISIBLE else View.GONE
                     row.mealDeleteButton.setOnClickListener { deleteMeal(meal.id) }
-                    section.mealsContainer.addView(row.root)
+                    card.mealsContainer.addView(row.root)
                 }
             }
-            section.addMealButton.setOnClickListener {
+            card.addMealButton.setOnClickListener {
                 AddMealDialog().apply {
                     dayOfWeek = dayNum
                     this.dayName = dayName
                     onSaved = { load() }
                 }.show(parentFragmentManager, "add_meal")
             }
-            container.addView(section.root)
+            container.addView(card.root)
+        }
+    }
+
+    private fun mondayOfThisWeek(): Calendar {
+        return Calendar.getInstance().apply {
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
         }
     }
 

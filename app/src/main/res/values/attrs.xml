@@ -9,6 +9,8 @@
     <attr name="llFaint" format="color" />
     <attr name="llLine" format="color" />
     <attr name="llLineSoft" format="color" />
+    <attr name="llWarn" format="color" />
+    <attr name="llWarnSoft" format="color" />
     <attr name="llPrimarySoft" format="color" />
     <attr name="llGood" format="color" />
     <attr name="llGoodSoft" format="color" />
