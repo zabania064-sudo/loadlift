@@ -20,7 +20,10 @@ data class BillEntity(
     val dueDay: Int,            // day of month
     val sourcePackage: String,  // metadata only: which app sent the notification
     val detectedAt: Long,       // epoch millis
-    val isPaid: Boolean = false
+    val isPaid: Boolean = false,
+    // Smart v2: auto-detection provenance.
+    val isAutoDetected: Boolean = false,
+    val confidence: String = "MANUAL" // MANUAL | HIGH | MEDIUM
 )
 
 @Dao

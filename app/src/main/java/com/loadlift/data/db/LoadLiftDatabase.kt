@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
 
 @Database(
     entities = [BillEntity::class, ReminderEntity::class, NotificationTokenEntity::class, MealEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class LoadLiftDatabase : RoomDatabase() {

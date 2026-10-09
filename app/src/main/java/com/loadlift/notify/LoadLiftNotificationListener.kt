@@ -50,7 +50,58 @@ class LoadLiftNotificationListener : NotificationListenerService() {
         if (token.intent != NotificationIntent.AUTH_CODE) {
             persist(token)
         }
+        // Smart v2: bill auto-detection. Extraction runs on the RAW text in
+        // memory (amounts are redacted by the Sanitizer above); only the
+        // parsed candidate leaves this method.
+        if (token.intent == NotificationIntent.BILL_DUE) {
+            val candidate = BillExtractor.extract(this, pkg, "$rawTitle $rawText")
+            if (candidate != null) {
+                writeScope.launch { upsertDetectedBill(candidate, pkg) }
+            }
+        }
         // rawTitle, rawText, sanitized: out of scope here. Never stored, never logged.
+    }
+
+    /**
+     * Dedupe: an unpaid bill from the same merchant + app is a new reading of
+     * the same bill — update it. Otherwise this is a new bill.
+     */
+    private suspend fun upsertDetectedBill(
+        candidate: BillExtractor.BillCandidate, pkg: String
+    ) {
+        runCatching {
+            val dao = DatabaseProvider.get(this).billDao()
+            val existing = dao.unpaid().find {
+                it.name.equals(candidate.merchant, ignoreCase = true) &&
+                        it.sourcePackage == pkg
+            }
+            if (existing != null) {
+                dao.upsert(
+                    existing.copy(
+                        amountMinor = candidate.amountMinor,
+                        dueDay = candidate.dueDay ?: existing.dueDay,
+                        detectedAt = System.currentTimeMillis(),
+                        isAutoDetected = true,
+                        confidence = candidate.confidence.name
+                    )
+                )
+            } else {
+                dao.upsert(
+                    com.loadlift.data.db.BillEntity(
+                        name = candidate.merchant,
+                        amountMinor = candidate.amountMinor,
+                        currencyCode = "PHP",
+                        dueDay = candidate.dueDay ?: 1,
+                        sourcePackage = pkg,
+                        detectedAt = System.currentTimeMillis(),
+                        isAutoDetected = true,
+                        confidence = candidate.confidence.name
+                    )
+                )
+            }
+        }.onFailure {
+            Log.w(TAG, "detected bill upsert failed")
+        }
     }
 
     private fun handleMetadataOnly(pkg: String) {

@@ -33,6 +33,18 @@
             android:paddingEnd="20dp"
             android:paddingTop="8dp" />
 
+        <TextView
+            android:id="@+id/detailConfidence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="8dp"
+            android:textSize="12.5sp"
+            android:textColor="?attr/llFaint"
+            android:lineSpacingMultiplier="1.55"
+            android:visibility="gone" />
+
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

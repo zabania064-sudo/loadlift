@@ -13,7 +13,7 @@ import com.loadlift.databinding.FragmentBillDetailBinding
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Bill detail (mockup s-billdetail): facts + actions. No auto-detection yet. */
+/** Bill detail (mockup s-billdetail): facts + actions. Auto-detected bills show their confidence. */
 class BillDetailFragment : Fragment() {
 
     private var _binding: FragmentBillDetailBinding? = null
@@ -71,6 +71,16 @@ class BillDetailFragment : Fragment() {
         binding.detailAmount.text = MoneyFormat.format(b.amountMinor, b.currencyCode)
         binding.detailDueDay.text = "Day ${b.dueDay} of the month"
         binding.markPaidButton.visibility = if (b.isPaid) View.GONE else View.VISIBLE
+        // Honest confidence note for auto-detected bills.
+        if (b.isAutoDetected) {
+            binding.detailConfidence.visibility = View.VISIBLE
+            binding.detailConfidence.text = when (b.confidence) {
+                "HIGH" -> "Read from a notification on your phone: name, amount and due date all matched."
+                else -> "Read from a notification on your phone. Double-check the amount and date — tap to edit."
+            }
+        } else {
+            binding.detailConfidence.visibility = View.GONE
+        }
     }
 
     override fun onDestroyView() {
