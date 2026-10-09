@@ -30,13 +30,13 @@
             android:text="All"
             android:background="@drawable/chip_off"
             android:textColor="?attr/llMuted"
-            android:textSize="13.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textAllCaps="false"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
         <Button
             android:id="@+id/chipDueSoon"
             android:layout_width="wrap_content"
@@ -45,13 +45,13 @@
             android:text="Due soon"
             android:background="@drawable/chip_off"
             android:textColor="?attr/llMuted"
-            android:textSize="13.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textAllCaps="false"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
         <Button
             android:id="@+id/chipPaid"
             android:layout_width="wrap_content"
@@ -60,23 +60,13 @@
             android:text="Paid"
             android:background="@drawable/chip_off"
             android:textColor="?attr/llMuted"
-            android:textSize="13.5sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textAllCaps="false"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-        <Button
-            android:id="@+id/toggleViewButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Calendar"
-            style="?attr/materialButtonOutlinedStyle" />
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
     </LinearLayout>
 
     <TextView

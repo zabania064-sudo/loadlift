@@ -63,16 +63,24 @@ class BillsFragment : Fragment() {
         binding.chipDueSoon.setOnClickListener { setFilter(Filter.DUE_SOON) }
         binding.chipPaid.setOnClickListener { setFilter(Filter.PAID) }
 
-        binding.toggleViewButton.setOnClickListener {
-            showingCalendar = !showingCalendar
-            binding.toggleViewButton.text = if (showingCalendar) "List" else "Calendar"
-            binding.billsList.visibility = if (showingCalendar) View.GONE else View.VISIBLE
-            binding.billsCalendar.visibility = if (showingCalendar) View.VISIBLE else View.GONE
-            binding.billsMonthLabel.visibility = if (showingCalendar) View.VISIBLE else View.GONE
-            binding.billsMonthLabel.text =
-                SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
-            applyFilter()
+        binding.appbar.appbarAction2.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.ic_calendar)
+            setOnClickListener { toggleView() }
         }
+    }
+
+    private fun toggleView() {
+        showingCalendar = !showingCalendar
+        binding.appbar.appbarAction2.setImageResource(
+            if (showingCalendar) R.drawable.ic_list else R.drawable.ic_calendar
+        )
+        binding.billsList.visibility = if (showingCalendar) View.GONE else View.VISIBLE
+        binding.billsCalendar.visibility = if (showingCalendar) View.VISIBLE else View.GONE
+        binding.billsMonthLabel.visibility = if (showingCalendar) View.VISIBLE else View.GONE
+        binding.billsMonthLabel.text =
+            SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
+        applyFilter()
     }
 
     private fun openAddDialog() {

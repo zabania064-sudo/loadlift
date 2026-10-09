@@ -31,4 +31,15 @@
         android:contentDescription="Action"
         android:visibility="gone"
         app:tint="?attr/llInk" />
+
+    <ImageButton
+        android:id="@+id/appbarAction2"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/iconbtn_bg"
+        android:padding="9dp"
+        android:contentDescription="Second action"
+        android:visibility="gone"
+        app:tint="?attr/llInk" />
 </LinearLayout>
