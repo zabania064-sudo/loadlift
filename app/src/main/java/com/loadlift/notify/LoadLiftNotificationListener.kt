@@ -45,21 +45,24 @@ class LoadLiftNotificationListener : NotificationListenerService() {
             return
         }
 
-        val sanitized = Sanitizer.sanitize("$rawTitle $rawText")
-        val token = classify(pkg, sanitized)
-        if (token.intent != NotificationIntent.AUTH_CODE) {
-            persist(token)
-        }
-        // Smart v2: bill auto-detection. Extraction runs on the RAW text in
-        // memory (amounts are redacted by the Sanitizer above); only the
-        // parsed candidate leaves this method.
-        if (token.intent == NotificationIntent.BILL_DUE) {
-            val candidate = BillExtractor.extract(this, pkg, "$rawTitle $rawText")
-            if (candidate != null) {
-                writeScope.launch { upsertDetectedBill(candidate, pkg) }
+        // BERT inference runs here (background); raw strings stay in memory only.
+        writeScope.launch {
+            val sanitized = Sanitizer.sanitize("$rawTitle $rawText")
+            val token = classify(pkg, sanitized)
+            if (token.intent != NotificationIntent.AUTH_CODE) {
+                persist(token)
             }
+            // Smart v2: bill auto-detection. Extraction runs on the RAW text in
+            // memory (amounts are redacted by the Sanitizer above); only the
+            // parsed candidate leaves this method.
+            if (token.intent == NotificationIntent.BILL_DUE) {
+                val candidate = BillExtractor.extract(this@LoadLiftNotificationListener, pkg, "$rawTitle $rawText")
+                if (candidate != null) {
+                    upsertDetectedBill(candidate, pkg)
+                }
+            }
+            // rawTitle, rawText, sanitized: out of scope here. Never stored, never logged.
         }
-        // rawTitle, rawText, sanitized: out of scope here. Never stored, never logged.
     }
 
     /**
@@ -110,16 +113,22 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     }
 
     private fun classify(pkg: String, sanitized: String): SemanticToken {
-        // Phase 1: keyword scaffold. ML Kit Entity Extraction lands in Phase 2.
+        // Smart v2: on-device BERT first; keyword scaffold as fallback when
+        // the model is missing or inference fails.
+        val intent = BertClassifier.get(this).classify(sanitized)?.intent
+            ?: keywordIntent(sanitized)
+        return SemanticToken(intent, merchant = null, dayOfMonth = null, sourcePackage = pkg)
+    }
+
+    private fun keywordIntent(sanitized: String): NotificationIntent {
         val lower = sanitized.lowercase()
-        val intent = when {
+        return when {
             listOf("otp", "verification code", "one-time").any { it in lower } ->
                 NotificationIntent.AUTH_CODE
             listOf("bill", "due", "payment due", "invoice").any { it in lower } ->
                 NotificationIntent.BILL_DUE
             else -> NotificationIntent.OTHER
         }
-        return SemanticToken(intent, merchant = null, dayOfMonth = null, sourcePackage = pkg)
     }
 
     private fun persist(token: SemanticToken) {

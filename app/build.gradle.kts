@@ -80,7 +80,8 @@ dependencies {
     // Play Billing 8.x (framework §8: Billing Library 8.0+ required).
     implementation("com.android.billingclient:billing-ktx:8.3.0")
 
-    // On-device classification (framework §3.2) — Phase 2. Kept out of the PoC
-    // to stay lean; keyword scaffold in LoadLiftNotificationListener until then.
-    // implementation("com.google.mlkit:entity-extraction:16.0.0-beta6")
+    // On-device BERT intent classification (smart v2). Raw TFLite interpreter +
+    // Kotlin WordPiece tokenizer (BertClassifier); keyword scaffold remains
+    // as the fallback when the model is missing or fails.
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
 }
