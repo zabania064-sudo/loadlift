@@ -19,5 +19,7 @@ data class SemanticToken(
     val merchant: String?,
     val dayOfMonth: Int?,
     val sourcePackage: String,
-    val receivedAt: Long = System.currentTimeMillis()
+    val receivedAt: Long = System.currentTimeMillis(),
+    /** BERT confidence 0..1, or null when the keyword fallback classified it. */
+    val confidence: Float? = null
 )

@@ -55,10 +55,14 @@ class LoadLiftNotificationListener : NotificationListenerService() {
             // Smart v2: bill auto-detection. Extraction runs on the RAW text in
             // memory (amounts are redacted by the Sanitizer above); only the
             // parsed candidate leaves this method.
+            // Hardened: confidence gate + per-package cooldown on NEW bills.
             if (token.intent == NotificationIntent.BILL_DUE) {
-                val candidate = BillExtractor.extract(this@LoadLiftNotificationListener, pkg, "$rawTitle $rawText")
-                if (candidate != null) {
-                    upsertDetectedBill(candidate, pkg)
+                val confident = (token.confidence ?: 1f) >= CONFIDENCE_GATE
+                if (confident) {
+                    val candidate = BillExtractor.extract(this@LoadLiftNotificationListener, pkg, "$rawTitle $rawText")
+                    if (candidate != null) {
+                        upsertDetectedBill(candidate, pkg)
+                    }
                 }
             }
             // rawTitle, rawText, sanitized: out of scope here. Never stored, never logged.
@@ -67,7 +71,8 @@ class LoadLiftNotificationListener : NotificationListenerService() {
 
     /**
      * Dedupe: an unpaid bill from the same merchant + app is a new reading of
-     * the same bill — update it. Otherwise this is a new bill.
+     * the same bill — update it (no rate limit). Otherwise this is a new bill,
+     * gated by the per-package cooldown so one noisy app can't flood bills.
      */
     private suspend fun upsertDetectedBill(
         candidate: BillExtractor.BillCandidate, pkg: String
@@ -89,6 +94,10 @@ class LoadLiftNotificationListener : NotificationListenerService() {
                     )
                 )
             } else {
+                if (!rateLimitOk(pkg)) {
+                    Log.i(TAG, "auto-detect rate-limited for $pkg")
+                    return@runCatching
+                }
                 dao.upsert(
                     com.loadlift.data.db.BillEntity(
                         name = candidate.merchant,
@@ -115,9 +124,12 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     private fun classify(pkg: String, sanitized: String): SemanticToken {
         // Smart v2: on-device BERT first; keyword scaffold as fallback when
         // the model is missing or inference fails.
-        val intent = BertClassifier.get(this).classify(sanitized)?.intent
-            ?: keywordIntent(sanitized)
-        return SemanticToken(intent, merchant = null, dayOfMonth = null, sourcePackage = pkg)
+        val bert = BertClassifier.get(this).classify(sanitized)
+        val intent = bert?.intent ?: keywordIntent(sanitized)
+        return SemanticToken(
+            intent, merchant = null, dayOfMonth = null,
+            sourcePackage = pkg, confidence = bert?.confidence
+        )
     }
 
     private fun keywordIntent(sanitized: String): NotificationIntent {
@@ -153,5 +165,24 @@ class LoadLiftNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "LoadLiftListener"
+        /** Min BERT confidence to auto-create a bill. */
+        private const val CONFIDENCE_GATE = 0.6f
+        /** Per-package auto-detect cooldown (ms) — one noisy app can't flood bills. */
+        private const val PACKAGE_COOLDOWN_MS = 60 * 60_000L
+        private val lastDetectAt = mutableMapOf<String, Long>()
+    }
+
+    /**
+     * Best-effort per-package rate limit for auto-detection.
+     * Dedupe in upsertDetectedBill already collapses repeat readings of the
+     * same bill; this stops distinct-bill floods from one package.
+     */
+    @Synchronized
+    private fun rateLimitOk(pkg: String): Boolean {
+        val now = System.currentTimeMillis()
+        val last = lastDetectAt[pkg] ?: 0L
+        if (now - last < PACKAGE_COOLDOWN_MS) return false
+        lastDetectAt[pkg] = now
+        return true
     }
 }
