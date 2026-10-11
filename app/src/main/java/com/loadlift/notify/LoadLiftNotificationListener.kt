@@ -94,8 +94,8 @@ class LoadLiftNotificationListener : NotificationListenerService() {
                     )
                 )
             } else {
-                if (!rateLimitOk(pkg)) {
-                    Log.i(TAG, "auto-detect rate-limited for $pkg")
+                if (!rateLimitOk("$pkg|${candidate.merchant}")) {
+                    Log.i(TAG, "auto-detect rate-limited for $pkg|${candidate.merchant}")
                     return@runCatching
                 }
                 dao.upsert(
@@ -173,16 +173,17 @@ class LoadLiftNotificationListener : NotificationListenerService() {
     }
 
     /**
-     * Best-effort per-package rate limit for auto-detection.
+     * Best-effort rate limit for auto-detection, keyed by package + merchant.
      * Dedupe in upsertDetectedBill already collapses repeat readings of the
-     * same bill; this stops distinct-bill floods from one package.
+     * same bill; this stops distinct-bill floods while letting different
+     * billers from one package (or a test app) each through.
      */
     @Synchronized
-    private fun rateLimitOk(pkg: String): Boolean {
+    private fun rateLimitOk(key: String): Boolean {
         val now = System.currentTimeMillis()
-        val last = lastDetectAt[pkg] ?: 0L
+        val last = lastDetectAt[key] ?: 0L
         if (now - last < PACKAGE_COOLDOWN_MS) return false
-        lastDetectAt[pkg] = now
+        lastDetectAt[key] = now
         return true
     }
 }
