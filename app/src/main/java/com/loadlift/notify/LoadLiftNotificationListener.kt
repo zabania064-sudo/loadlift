@@ -165,8 +165,8 @@ class LoadLiftNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "LoadLiftListener"
-        /** Min BERT confidence to auto-create a bill. */
-        private const val CONFIDENCE_GATE = 0.6f
+        /** Min BERT confidence to auto-create a bill (Grimm: 80% for safety). */
+        private const val CONFIDENCE_GATE = 0.8f
         /** Per-package auto-detect cooldown (ms) — one noisy app can't flood bills. */
         private const val PACKAGE_COOLDOWN_MS = 60 * 60_000L
         private val lastDetectAt = mutableMapOf<String, Long>()
