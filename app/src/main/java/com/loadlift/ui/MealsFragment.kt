@@ -68,7 +68,7 @@ class MealsFragment : Fragment() {
     }
 
     private fun load() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val meals = withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).mealDao().all()
             }
@@ -149,7 +149,7 @@ class MealsFragment : Fragment() {
     }
 
     private fun deleteMeal(id: Long) {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).mealDao().delete(id)
             }

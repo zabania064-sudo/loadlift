@@ -36,7 +36,7 @@ class BillDetailFragment : Fragment() {
         binding.backButton.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.markPaidButton.setOnClickListener {
             bill?.let { b ->
-                lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     withContext(DbWriteQueue.dispatcher) {
                         DatabaseProvider.get(requireContext()).billDao().markPaid(b.id)
                     }
@@ -46,7 +46,7 @@ class BillDetailFragment : Fragment() {
         }
         binding.deleteButton.setOnClickListener {
             bill?.let { b ->
-                lifecycleScope.launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     withContext(DbWriteQueue.dispatcher) {
                         DatabaseProvider.get(requireContext()).billDao().delete(b.id)
                     }
@@ -54,7 +54,7 @@ class BillDetailFragment : Fragment() {
                 }
             }
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val found = withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).billDao().all()
                     .firstOrNull { it.id == billId }

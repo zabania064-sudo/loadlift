@@ -40,7 +40,7 @@ class ReminderDetailFragment : Fragment() {
         binding.backButton.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.snoozeButton.setOnClickListener { reminder?.let { snooze(it) } }
         binding.doneButton.setOnClickListener { reminder?.let { done(it) } }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val found = withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).reminderDao()
                     .due(Long.MAX_VALUE).firstOrNull { it.id == reminderId }
@@ -59,7 +59,7 @@ class ReminderDetailFragment : Fragment() {
     }
 
     private fun snooze(r: ReminderEntity) {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val newAt = System.currentTimeMillis() + 3_600_000L
             val fmt = SimpleDateFormat("MMM d HH:mm", Locale.getDefault())
             withContext(DbWriteQueue.dispatcher) {
@@ -77,7 +77,7 @@ class ReminderDetailFragment : Fragment() {
     }
 
     private fun done(r: ReminderEntity) {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val fmt = SimpleDateFormat("MMM d HH:mm", Locale.getDefault())
             withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).reminderDao()

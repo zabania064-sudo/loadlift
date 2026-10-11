@@ -137,7 +137,7 @@ class BillsFragment : Fragment() {
     }
 
     private fun loadBills() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             allBills = withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).billDao().all()
             }

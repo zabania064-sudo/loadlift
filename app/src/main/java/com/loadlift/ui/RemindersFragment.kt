@@ -51,7 +51,7 @@ class RemindersFragment : Fragment() {
     }
 
     private fun load() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val reminders = withContext(DbWriteQueue.dispatcher) {
                 DatabaseProvider.get(requireContext()).reminderDao()
                     .due(Long.MAX_VALUE)

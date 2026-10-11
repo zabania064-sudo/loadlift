@@ -59,7 +59,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun load() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val ctx = requireContext()
             val listenerOn = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
             val db = withContext(DbWriteQueue.dispatcher) { DatabaseProvider.get(ctx) }
