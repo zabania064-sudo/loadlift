@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      all_flavors:
+        description: 'Also build the child (family) APK'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -25,7 +30,10 @@ jobs:
       - name: Build parent debug APK
         run: gradle :app:assembleParentDebug --no-daemon
 
+      # Child is Phase 3 scaffolding — skip on every push to keep the
+      # debug loop fast. Build it manually via workflow_dispatch when needed.
       - name: Build child debug APK
+        if: ${{ inputs.all_flavors }}
         run: gradle :app:assembleChildDebug --no-daemon
 
       - name: Upload APKs
