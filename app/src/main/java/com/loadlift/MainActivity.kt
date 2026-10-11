@@ -152,7 +152,7 @@ class MainActivity : AppCompatActivity() {
         theme.resolveAttribute(R.attr.llInk, tv, true); val ink = tv.data
         theme.resolveAttribute(R.attr.llMuted, tv, true); val muted = tv.data
         theme.resolveAttribute(R.attr.llPrimarySoft, tv, true); val soft = tv.data
-        theme.resolveAttribute(R.attr.llPrimary, tv, true); val primary = tv.data
+        theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true); val primary = tv.data
 
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
