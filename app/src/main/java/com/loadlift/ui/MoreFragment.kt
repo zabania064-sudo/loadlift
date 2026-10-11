@@ -131,7 +131,6 @@ class MoreFragment : Fragment() {
         prow.rowSub.text = "v${pkg.versionName} · your data never leaves this phone"
         binding.aboutRows.addView(prow.root)
     }
-    }
 
     /** Row with a right-side value (prototype .rv: muted, 14sp/600;
         primary only for the upgrade price). */
