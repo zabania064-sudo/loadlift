@@ -42,6 +42,7 @@ class BillsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.loadlift.DrawerToggle.bind(this)
         binding.appbar.appbarTitle.text = "Bills"
         binding.appbar.appbarAction.apply {
             visibility = View.VISIBLE

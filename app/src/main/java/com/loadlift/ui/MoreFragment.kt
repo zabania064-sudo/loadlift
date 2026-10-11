@@ -15,7 +15,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.loadlift.R
-import com.loadlift.billing.EntitlementManager
 import com.loadlift.databinding.FragmentMoreBinding
 import com.loadlift.databinding.ItemSummaryRowBinding
 
@@ -30,6 +29,7 @@ class MoreFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.loadlift.DrawerToggle.bind(this)
         binding.appbar.appbarTitle.text = "Settings"
 
         // Inline controls (prototype .sliderbox / .stepper) write straight to Prefs.
@@ -123,30 +123,6 @@ class MoreFragment : Fragment() {
             }
         }
 
-        // Plus
-        binding.plusRows.removeAllViews()
-        val isPlus = EntitlementManager.isPlus(ctx)
-        val plusState = when (EntitlementManager.state(ctx)) {
-            EntitlementManager.State.PLUS_ACTIVE -> "Active"
-            EntitlementManager.State.PLUS_GRACE -> "Grace period"
-            else -> "Free"
-        }
-        addRow(inflater, binding.plusRows, R.drawable.ic_nav_home,
-            "LoadLift Plus", Prefs.country(ctx).plusPriceLabel, plusState) {
-            openFragment(PaywallFragment())
-        }
-        val lockSuffix = if (isPlus) "" else " · Plus"
-        addRow(inflater, binding.plusRows, R.drawable.ic_nav_bills,
-            "Subscription check", "Find recurring charges$lockSuffix",
-            if (isPlus) "" else "Locked") {
-            openFragment(SubscriptionKillerFragment())
-        }
-        addRow(inflater, binding.plusRows, R.drawable.ic_nav_reminders,
-            "Unified calendar", "Bills, reminders, occasions$lockSuffix",
-            if (isPlus) "" else "Locked") {
-            openFragment(UnifiedCalendarFragment())
-        }
-
         // About
         binding.aboutRows.removeAllViews()
         val pkg = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
@@ -155,13 +131,6 @@ class MoreFragment : Fragment() {
         prow.rowTitle.text = "LoadLift"
         prow.rowSub.text = "v${pkg.versionName} · your data never leaves this phone"
         binding.aboutRows.addView(prow.root)
-    }
-
-    private fun openFragment(f: Fragment) {
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.navHost, f)
-            .addToBackStack(f.javaClass.simpleName)
-            .commit()
     }
 
     /** Row with a right-side value (prototype .rv: muted, 14sp/600;

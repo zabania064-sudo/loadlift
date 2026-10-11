@@ -28,6 +28,7 @@ class RemindersFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.loadlift.DrawerToggle.bind(this)
         binding.appbar.appbarTitle.text = "Reminders"
         binding.appbar.appbarAction.apply {
             visibility = View.VISIBLE

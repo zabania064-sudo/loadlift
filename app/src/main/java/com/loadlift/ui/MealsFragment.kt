@@ -37,12 +37,13 @@ class MealsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.loadlift.DrawerToggle.bind(this)
         binding.appbar.appbarTitle.text = "Meals"
         binding.appbar.appbarAction.apply {
             visibility = View.VISIBLE
             setImageResource(R.drawable.ic_nav_more)
             setOnClickListener {
-                (activity as? com.loadlift.MainActivity)?.selectTab(com.loadlift.R.id.nav_more)
+                (activity as? com.loadlift.MainActivity)?.openDrawer()
             }
         }
         binding.groceryButton.setOnClickListener { openPaywall() }

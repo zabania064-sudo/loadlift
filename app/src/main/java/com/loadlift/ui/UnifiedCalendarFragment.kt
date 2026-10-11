@@ -68,8 +68,8 @@ class UnifiedCalendarFragment : Fragment() {
             setPadding(pad, pad, pad, pad)
         }
         val back = Button(ctx).apply {
-            text = "‹ More"
-            setOnClickListener { parentFragmentManager.popBackStack() }
+            text = "‹ Menu"
+            setOnClickListener { (activity as? com.loadlift.MainActivity)?.openDrawer() }
         }
         val title = TextView(ctx).apply {
             text = "Unified calendar"

@@ -41,7 +41,8 @@ class PaywallFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ctx = requireContext()
-        binding.backButton.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.backButton.text = "‹ Menu"
+        binding.backButton.setOnClickListener { (activity as? com.loadlift.MainActivity)?.openDrawer() }
 
         val billing = BillingManager.get(ctx)
         // Country-based fallback until Play returns the real localized price.

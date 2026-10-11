@@ -35,12 +35,13 @@ class HomeFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        com.loadlift.DrawerToggle.bind(this)
         binding.appbar.appbarTitle.text = "LoadLift"
         binding.appbar.appbarAction.apply {
             visibility = View.VISIBLE
             setImageResource(R.drawable.ic_nav_more)
             setOnClickListener {
-                (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_more)
+                (activity as? com.loadlift.MainActivity)?.openDrawer()
             }
         }
     }
@@ -163,7 +164,7 @@ class HomeFragment : Fragment() {
                 row.rowTitle.text = b.name
                 row.rowSub.text = "Due day ${b.dueDay}"
                 row.rowContent.setOnClickListener {
-                    (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_bills)
+                    (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.BILLS)
                 }
                 container.addView(row.root)
             }
@@ -184,7 +185,7 @@ class HomeFragment : Fragment() {
                 row.rowTitle.text = r.title
                 row.rowSub.text = fmt.format(Date(r.triggerAt))
                 row.rowContent.setOnClickListener {
-                    (activity as? com.loadlift.MainActivity)?.selectTab(R.id.nav_reminders)
+                    (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.REMINDERS)
                 }
                 container.addView(row.root)
             }

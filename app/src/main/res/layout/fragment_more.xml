@@ -353,23 +353,6 @@
 
         <TextView
             style="@style/LL_Section"
-            android:text="Plus"
-            android:paddingStart="20dp"
-            android:paddingTop="24dp" />
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="8dp"
-            android:background="?attr/llLine" />
-        <LinearLayout
-            android:id="@+id/plusRows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@android:color/transparent" />
-
-        <TextView
-            style="@style/LL_Section"
             android:text="About"
             android:paddingStart="20dp"
             android:paddingTop="24dp" />

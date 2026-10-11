@@ -12,6 +12,17 @@
     android:paddingBottom="12dp"
     android:background="?attr/llBackground">
 
+    <ImageButton
+        android:id="@+id/appbarMenu"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/iconbtn_bg"
+        android:padding="9dp"
+        android:contentDescription="Menu"
+        android:src="@drawable/ic_menu"
+        app:tint="?attr/llInk" />
+
     <TextView
         android:id="@+id/appbarTitle"
         android:layout_width="0dp"
