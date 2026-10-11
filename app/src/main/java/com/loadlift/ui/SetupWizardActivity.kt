@@ -55,9 +55,27 @@ class SetupWizardActivity : AppCompatActivity() {
 
     private fun buildLocationRows() {
         val inflater = LayoutInflater.from(this)
-        Prefs.LOCATIONS.forEach { loc ->
-            addRow(inflater, binding.locationRows, R.drawable.ic_nav_home, loc, "") {
-                Prefs.setString(this, Prefs.KEY_LOCATION, loc)
+        binding.locationRows.removeAllViews()
+        // Auto-suggestion from device locale/timezone — no permission needed.
+        // The user confirms or picks another; never locked in silently.
+        val detected = Countries.detect()
+        addRow(inflater, binding.locationRows, R.drawable.ic_nav_home,
+            "Yes — ${detected.name}", "Currency: ${detected.currency}") {
+            Prefs.setCountry(this, detected.iso)
+            next()
+        }
+        addRow(inflater, binding.locationRows, R.drawable.ic_nav_more,
+            "Choose a different country", "Full list") {
+            showCountryPicker(inflater)
+        }
+    }
+
+    private fun showCountryPicker(inflater: LayoutInflater) {
+        binding.locationRows.removeAllViews()
+        Countries.ALL.forEach { c ->
+            addRow(inflater, binding.locationRows, R.drawable.ic_nav_home,
+                c.name, "Currency: ${c.currency}") {
+                Prefs.setCountry(this, c.iso)
                 next()
             }
         }

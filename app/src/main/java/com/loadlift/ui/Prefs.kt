@@ -8,7 +8,8 @@ object Prefs {
 
     // Onboarding
     const val KEY_PERSONA = "persona"
-    const val KEY_LOCATION = "location"
+    const val KEY_LOCATION = "location"   // legacy city string; superseded by KEY_COUNTRY
+    const val KEY_COUNTRY = "country_iso"
     const val KEY_FAMILY = "family_size"
 
     // Household defaults
@@ -30,6 +31,8 @@ object Prefs {
         "Busy professional" to "Work eats the calendar",
         "Student" to "Classes, deadlines, tight budget"
     )
+    // Legacy PH-city list — superseded by Countries.ALL. Kept so old
+    // installs can migrate; new code uses KEY_COUNTRY.
     val LOCATIONS = listOf(
         "Quezon City, PH", "Makati, PH", "Cebu City, PH", "Davao City, PH",
         "Outside the Philippines"
@@ -57,4 +60,16 @@ object Prefs {
 
     fun setBoolean(ctx: Context, key: String, value: Boolean) =
         prefs(ctx).edit().putBoolean(key, value).apply()
+
+    /** The user's country. Auto-detected from the device on first read so the
+        app is never PH-locked; the wizard and Settings let the user correct it. */
+    fun country(ctx: Context): Country {
+        val stored = getString(ctx, KEY_COUNTRY, "")
+        if (stored.isNotBlank()) return Countries.byIso(stored)
+        val detected = Countries.detect()
+        setString(ctx, KEY_COUNTRY, detected.iso)
+        return detected
+    }
+
+    fun setCountry(ctx: Context, iso: String) = setString(ctx, KEY_COUNTRY, iso)
 }

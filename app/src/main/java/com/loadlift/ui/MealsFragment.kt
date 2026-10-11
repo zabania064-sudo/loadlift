@@ -83,7 +83,7 @@ class MealsFragment : Fragment() {
             showWeekend || it.dayOfWeek in 1..5
         }.mapNotNull { it.estimatedCostMinor }.sum()
         binding.weekTotal.text = if (total > 0) {
-            "This week ≈ ${MoneyFormat.format(total, "PHP")}"
+            "This week ≈ ${MoneyFormat.format(total, Prefs.country(requireContext()).currency)}"
         } else {
             "This week ≈ —"
         }
@@ -104,7 +104,7 @@ class MealsFragment : Fragment() {
             val dayTotal = dayMeals.mapNotNull { it.estimatedCostMinor }.sum()
             if (dayTotal > 0) {
                 card.dayCost.visibility = View.VISIBLE
-                card.dayCost.text = "≈ ${MoneyFormat.format(dayTotal, "PHP")}"
+                card.dayCost.text = "≈ ${MoneyFormat.format(dayTotal, Prefs.country(requireContext()).currency)}"
             }
             if (dayMeals.isEmpty()) {
                 val empty = TextView(requireContext()).apply {
@@ -123,7 +123,7 @@ class MealsFragment : Fragment() {
                     row.mealNotes.text = meal.notes
                     row.mealNotes.visibility = if (meal.notes.isBlank()) View.GONE else View.VISIBLE
                     val cost = meal.estimatedCostMinor
-                    row.mealCost.text = if (cost != null) "≈ ${MoneyFormat.format(cost, "PHP")}" else ""
+                    row.mealCost.text = if (cost != null) "≈ ${MoneyFormat.format(cost, Prefs.country(requireContext()).currency)}" else ""
                     row.mealCost.visibility = if (cost != null) View.VISIBLE else View.GONE
                     row.mealDeleteButton.setOnClickListener { deleteMeal(meal.id) }
                     card.mealsContainer.addView(row.root)

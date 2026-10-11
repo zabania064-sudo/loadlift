@@ -12,8 +12,8 @@ import net.sqlcipher.database.SupportFactory
 import java.util.concurrent.Executors
 
 @Database(
-    entities = [BillEntity::class, ReminderEntity::class, NotificationTokenEntity::class, MealEntity::class],
-    version = 3,
+    entities = [BillEntity::class, ReminderEntity::class, NotificationTokenEntity::class, MealEntity::class, OccasionEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class LoadLiftDatabase : RoomDatabase() {
@@ -21,6 +21,7 @@ abstract class LoadLiftDatabase : RoomDatabase() {
     abstract fun reminderDao(): ReminderDao
     abstract fun tokenDao(): NotificationTokenDao
     abstract fun mealDao(): MealDao
+    abstract fun occasionDao(): OccasionDao
 }
 
 /**

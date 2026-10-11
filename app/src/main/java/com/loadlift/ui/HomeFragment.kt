@@ -10,11 +10,13 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.loadlift.R
+import com.loadlift.billing.EntitlementManager
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.databinding.FragmentHomeBinding
 import com.loadlift.databinding.ItemSummaryRowBinding
 import com.loadlift.databinding.ItemTimelineBinding
+import com.loadlift.plus.DigestBuilder
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -59,10 +61,14 @@ class HomeFragment : Fragment() {
         lifecycleScope.launch {
             val ctx = requireContext()
             val listenerOn = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
-            val (bills, reminders, meals) = withContext(DbWriteQueue.dispatcher) {
-                val db = DatabaseProvider.get(ctx)
-                Triple(db.billDao().all(), db.reminderDao().due(Long.MAX_VALUE), db.mealDao().all())
+            val db = withContext(DbWriteQueue.dispatcher) { DatabaseProvider.get(ctx) }
+            val bills = withContext(DbWriteQueue.dispatcher) { db.billDao().all() }
+            val reminders = withContext(DbWriteQueue.dispatcher) { db.reminderDao().due(Long.MAX_VALUE) }
+            val meals = withContext(DbWriteQueue.dispatcher) { db.mealDao().all() }
+            val occasions = withContext(DbWriteQueue.dispatcher) {
+                try { db.occasionDao().all() } catch (e: Exception) { emptyList() }
             }
+            renderDigest(bills, reminders, occasions)
             val unpaid = bills.filter { !it.isPaid }.sortedBy { it.dueDay }
             renderTimeline(unpaid.size, reminders.size, unpaid.firstOrNull()?.name, reminders.firstOrNull())
             renderBillRows(unpaid.take(3))
@@ -70,6 +76,49 @@ class HomeFragment : Fragment() {
             binding.billDisclosure.text =
                 if (listenerOn) "Bill watcher reads your notifications on this phone. Raw messages are never stored."
                 else "Turn on notification access in More → Settings so the bill watcher can work."
+        }
+    }
+
+    /** Synthesis digest (Plus): one smart daily summary. Free users get a
+        locked teaser that routes to the paywall. */
+    private fun renderDigest(
+        bills: List<com.loadlift.data.db.BillEntity>,
+        reminders: List<com.loadlift.data.db.ReminderEntity>,
+        occasions: List<com.loadlift.data.db.OccasionEntity>
+    ) {
+        val ctx = requireContext()
+        val card = binding.digestCard
+        card.removeAllViews()
+        val title = android.widget.TextView(ctx).apply {
+            text = "Today's digest"
+            textSize = 13f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val body = android.widget.TextView(ctx).apply {
+            textSize = 14.5f
+            setPadding(0, 6, 0, 0)
+            setLineSpacing(4f, 1f)
+        }
+        card.addView(title)
+        card.addView(body)
+        if (EntitlementManager.isPlus(ctx)) {
+            body.text = DigestBuilder.build(
+                DigestBuilder.Input(
+                    bills = bills,
+                    reminders = reminders,
+                    occasions = occasions,
+                    currency = Prefs.country(ctx).currency
+                )
+            )
+            card.setOnClickListener(null)
+        } else {
+            body.text = "Your day, summarized in one line — bills, reminders, occasions. Plus only."
+            card.setOnClickListener {
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.navHost, PaywallFragment())
+                    .addToBackStack("paywall")
+                    .commit()
+            }
         }
     }
 

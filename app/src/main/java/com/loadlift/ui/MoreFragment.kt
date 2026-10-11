@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.loadlift.R
+import com.loadlift.billing.EntitlementManager
 import com.loadlift.databinding.FragmentMoreBinding
 import com.loadlift.databinding.ItemSummaryRowBinding
 
@@ -41,7 +42,7 @@ class MoreFragment : Fragment() {
         binding.budgetSlider.addOnChangeListener { _, value, fromUser ->
             if (fromUser) {
                 Prefs.setInt(requireContext(), Prefs.KEY_BUDGET, value.toInt())
-                binding.budgetValue.text = MoneyFormat.format(value.toInt() * 100L, "PHP")
+                binding.budgetValue.text = MoneyFormat.format(value.toInt() * 100L, Prefs.country(ctx).currency)
             }
         }
         binding.famMinus.setOnClickListener { stepFamily(-1) }
@@ -97,7 +98,7 @@ class MoreFragment : Fragment() {
         binding.famValue.text = Prefs.getInt(ctx, Prefs.KEY_FAMILY, 4).toString()
         val budget = Prefs.getInt(ctx, Prefs.KEY_BUDGET, 3500)
         binding.budgetSlider.value = budget.toFloat()
-        binding.budgetValue.text = MoneyFormat.format(budget * 100L, "PHP")
+        binding.budgetValue.text = MoneyFormat.format(budget * 100L, Prefs.country(ctx).currency)
         binding.householdRows.removeAllViews()
         addRow(inflater, binding.householdRows, R.drawable.ic_nav_meals,
             "Cooking skill", "Sets how detailed recipes get",
@@ -106,8 +107,8 @@ class MoreFragment : Fragment() {
             "Dietary needs", "Allergies, restrictions",
             Prefs.getString(ctx, Prefs.KEY_DIET, "None")) { pickDiet() }
         addRow(inflater, binding.householdRows, R.drawable.ic_nav_meals,
-            "Location", "Currency and price source",
-            Prefs.getString(ctx, Prefs.KEY_LOCATION, Prefs.LOCATIONS[0])) { pickLocation() }
+            "Country", "Currency and price source",
+            Prefs.country(ctx).name) { pickCountry() }
 
         // Connected sources
         binding.sourceRows.removeAllViews()
@@ -122,6 +123,30 @@ class MoreFragment : Fragment() {
             }
         }
 
+        // Plus
+        binding.plusRows.removeAllViews()
+        val isPlus = EntitlementManager.isPlus(ctx)
+        val plusState = when (EntitlementManager.state(ctx)) {
+            EntitlementManager.State.PLUS_ACTIVE -> "Active"
+            EntitlementManager.State.PLUS_GRACE -> "Grace period"
+            else -> "Free"
+        }
+        addRow(inflater, binding.plusRows, R.drawable.ic_nav_home,
+            "LoadLift Plus", Prefs.country(ctx).plusPriceLabel, plusState) {
+            openFragment(PaywallFragment())
+        }
+        val lockSuffix = if (isPlus) "" else " · Plus"
+        addRow(inflater, binding.plusRows, R.drawable.ic_nav_bills,
+            "Subscription check", "Find recurring charges$lockSuffix",
+            if (isPlus) "" else "Locked") {
+            openFragment(SubscriptionKillerFragment())
+        }
+        addRow(inflater, binding.plusRows, R.drawable.ic_nav_reminders,
+            "Unified calendar", "Bills, reminders, occasions$lockSuffix",
+            if (isPlus) "" else "Locked") {
+            openFragment(UnifiedCalendarFragment())
+        }
+
         // About
         binding.aboutRows.removeAllViews()
         val pkg = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
@@ -130,6 +155,13 @@ class MoreFragment : Fragment() {
         prow.rowTitle.text = "LoadLift"
         prow.rowSub.text = "v${pkg.versionName} · your data never leaves this phone"
         binding.aboutRows.addView(prow.root)
+    }
+
+    private fun openFragment(f: Fragment) {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.navHost, f)
+            .addToBackStack(f.javaClass.simpleName)
+            .commit()
     }
 
     /** Row with a right-side value (prototype .rv: muted, 14sp/600;
@@ -226,9 +258,15 @@ class MoreFragment : Fragment() {
         Prefs.setString(requireContext(), Prefs.KEY_SKILL, it)
     }
 
-    private fun pickLocation() = singleChoice("Location", Prefs.LOCATIONS,
-        Prefs.getString(requireContext(), Prefs.KEY_LOCATION, Prefs.LOCATIONS[0])) {
-        Prefs.setString(requireContext(), Prefs.KEY_LOCATION, it)
+    private fun pickCountry() {
+        val ctx = requireContext()
+        val names = Countries.ALL.map { "${it.name} (${it.currency})" }
+        val current = Countries.ALL.indexOfFirst { it.iso == Prefs.country(ctx).iso }
+            .takeIf { it >= 0 } ?: 0
+        singleChoice("Country", names, names[current]) { selected ->
+            val iso = Countries.ALL[names.indexOf(selected)].iso
+            Prefs.setCountry(ctx, iso)
+        }
     }
 
 

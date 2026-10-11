@@ -69,6 +69,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE state IN ('SCHEDULED','SNOOZED') AND triggerAt <= :now ORDER BY triggerAt ASC")
     suspend fun due(now: Long): List<ReminderEntity>
 
+    @Query("SELECT * FROM reminders WHERE state IN ('SCHEDULED','SNOOZED') ORDER BY triggerAt ASC")
+    suspend fun upcoming(): List<ReminderEntity>
+
     @Query("UPDATE reminders SET state = :state, auditTrail = auditTrail || :logLine WHERE id = :id")
     suspend fun transition(id: Long, state: String, logLine: String)
 }
@@ -126,4 +129,31 @@ interface NotificationTokenDao {
 
     @Query("DELETE FROM notification_tokens WHERE receivedAt < :before")
     suspend fun prune(before: Long)
+}
+
+// ---------------------------------------------------------------------------
+// Occasions — birthdays, school events, anniversaries (unified calendar).
+// Month/day recurrence; the year is irrelevant until scheduled.
+// ---------------------------------------------------------------------------
+@Entity(tableName = "occasions")
+data class OccasionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val month: Int,          // 1-12
+    val day: Int,            // 1-31
+    val type: String = "EVENT", // BIRTHDAY | EVENT | ANNIVERSARY
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Dao
+interface OccasionDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(o: OccasionEntity): Long
+
+    @Query("SELECT * FROM occasions ORDER BY month ASC, day ASC")
+    suspend fun all(): List<OccasionEntity>
+
+    @Query("DELETE FROM occasions WHERE id = :id")
+    suspend fun delete(id: Long)
 }

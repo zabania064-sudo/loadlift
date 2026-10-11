@@ -58,7 +58,7 @@ class AddBillDialog : BottomSheetDialogFragment() {
                     BillEntity(
                         name = name,
                         amountMinor = amountMinor!!,
-                        currencyCode = "PHP",
+                        currencyCode = Prefs.country(requireContext()).currency,
                         dueDay = dueDay!!,
                         sourcePackage = "manual",
                         detectedAt = System.currentTimeMillis()

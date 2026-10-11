@@ -24,13 +24,13 @@
             android:layout_marginTop="24dp" />
 
         <TextView
+            android:id="@+id/priceLine"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:layout_marginTop="8dp"
             android:paddingStart="32dp"
             android:paddingEnd="32dp"
-            android:text="₱149/month · cancel anytime&#10;Everything below stays hidden until you join."
             android:textSize="15sp"
             android:textColor="?attr/llMuted"
             android:lineSpacingMultiplier="1.4" />
@@ -50,11 +50,11 @@
             android:text="Unlock everything" />
 
         <TextView
+            android:id="@+id/statusLine"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:layout_marginTop="12dp"
-            android:text="Plus isn't on sale yet — this build is free while we finish it."
             android:textSize="12.5sp"
             android:textColor="?attr/llFaint" />
     </LinearLayout>
