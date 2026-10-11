@@ -17,12 +17,29 @@ object BillExtractor {
     data class BillCandidate(
         val merchant: String,
         val amountMinor: Long,
+        val currencyCode: String,   // ISO 4217, detected from the text
         val dueDay: Int?,          // null when the text states no date
         val confidence: Confidence
     )
 
-    // ₱2,500.50 / PHP 2500 / ₱ 1,200
-    private val AMOUNT = Regex("""(?:₱|PHP)\s*([\d,]+(?:\.\d{1,2})?)""",
+    // Symbols and ISO codes we recognize. $ → USD and ¥ → JPY are defaults;
+    // ambiguous cases (AUD, CNY…) are left for the user to correct on the
+    // detail screen.
+    private val SYMBOL_CURRENCY = mapOf(
+        "₱" to "PHP", "$" to "USD", "€" to "EUR", "£" to "GBP",
+        "₹" to "INR", "¥" to "JPY", "₩" to "KRW"
+    )
+    private val ISO_CURRENCIES = setOf(
+        "PHP", "USD", "EUR", "GBP", "INR", "JPY", "KRW", "AUD", "CAD",
+        "SGD", "MYR", "THB", "IDR", "VND", "AED", "SAR", "CNY", "HKD",
+        "TWD", "NZD", "CHF", "SEK", "NOK", "DKK"
+    )
+    // No minor units (no centavos equivalent).
+    private val ZERO_DECIMAL = setOf("JPY", "KRW", "VND")
+
+    // "₱2,500.50" / "PHP 2500" / "$89.99" / "€45,50" / "¥1,200"
+    private val AMOUNT = Regex(
+        """(₱|${'$'}|€|£|₹|¥|₩|PHP|USD|EUR|GBP|INR|JPY|KRW|AUD|CAD|SGD|MYR|THB|IDR|VND|AED|SAR|CNY|HKD|TWD|NZD|CHF|SEK|NOK|DKK)\s*(\d[\d.,\s]*\d|\d)""",
         RegexOption.IGNORE_CASE)
     // "due on the 15th" / "due Oct 15" / "due: 15/10"
     private val DUE_DAY_WORD = Regex("""due[^.]{0,40}?\b(\d{1,2})(?:st|nd|rd|th)?\b""",
@@ -43,12 +60,13 @@ object BillExtractor {
      * HIGH = merchant + amount + due day. MEDIUM = merchant + amount.
      */
     fun extract(context: Context, pkg: String, rawText: String): BillCandidate? {
-        val amountMinor = extractAmount(rawText) ?: return null
+        val money = extractMoney(rawText) ?: return null
         val merchant = merchantFromText(rawText) ?: merchantName(context, pkg) ?: return null
         val dueDay = extractDueDay(rawText)
         return BillCandidate(
             merchant = merchant,
-            amountMinor = amountMinor,
+            amountMinor = money.amountMinor,
+            currencyCode = money.currencyCode,
             dueDay = dueDay,
             confidence = if (dueDay != null) Confidence.HIGH else Confidence.MEDIUM
         )
@@ -59,14 +77,51 @@ object BillExtractor {
         return m.groupValues[1].trim().take(40).takeIf { it.length >= 2 }
     }
 
-    private fun extractAmount(raw: String): Long? {
+    private data class Money(val amountMinor: Long, val currencyCode: String)
+
+    private fun extractMoney(raw: String): Money? {
         val m = AMOUNT.find(raw) ?: return null
-        val digits = m.groupValues[1].replace(",", "")
-        val major = digits.substringBefore(".")
-        val minor = digits.substringAfter(".", "").padEnd(2, '0').take(2)
-        val minorUnits = (major.toLongOrNull() ?: return null) * 100 +
-                (minor.toLongOrNull() ?: 0)
-        return minorUnits.takeIf { it > 0 }
+        val token = m.groupValues[1]
+        val currency = SYMBOL_CURRENCY[token]
+            ?: token.uppercase().takeIf { it in ISO_CURRENCIES }
+            ?: return null
+        val minor = parseMinorUnits(m.groupValues[2], currency) ?: return null
+        return Money(minor, currency).takeIf { minor > 0 }
+    }
+
+    /**
+     * Locale-safe number parsing. The LAST separator is the decimal mark
+     * ("1,200.50" and "1.200,50" both → 120050); a lone comma followed by
+     * exactly 3 digits is a thousands separator ("2,480" → 248000).
+     */
+    private fun parseMinorUnits(raw: String, currency: String): Long? {
+        val s = raw.trim()
+        val lastDot = s.lastIndexOf('.')
+        val lastComma = s.lastIndexOf(',')
+        val intPart: String
+        val fracPart: String
+        when {
+            lastDot > lastComma -> {
+                intPart = s.substring(0, lastDot)
+                fracPart = s.substring(lastDot + 1)
+            }
+            lastComma > lastDot -> {
+                val after = s.substring(lastComma + 1)
+                if (after.length in 1..2 && after.all { it.isDigit() }) {
+                    intPart = s.substring(0, lastComma)   // decimal comma: "45,50"
+                    fracPart = after
+                } else {
+                    intPart = s                            // thousands: "2,480"
+                    fracPart = ""
+                }
+            }
+            else -> { intPart = s; fracPart = "" }
+        }
+        val major = intPart.replace(Regex("[.,\\s]"), "").toLongOrNull() ?: return null
+        if (currency in ZERO_DECIMAL) return major   // ¥1,200 → 1200 minor units
+        val minor = fracPart.replace(Regex("\\D"), "")
+            .padEnd(2, '0').take(2).toLongOrNull() ?: 0
+        return major * 100 + minor
     }
 
     private fun extractDueDay(raw: String): Int? {

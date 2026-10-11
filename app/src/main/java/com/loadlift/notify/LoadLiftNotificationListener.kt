@@ -102,7 +102,7 @@ class LoadLiftNotificationListener : NotificationListenerService() {
                     com.loadlift.data.db.BillEntity(
                         name = candidate.merchant,
                         amountMinor = candidate.amountMinor,
-                        currencyCode = "PHP",
+                        currencyCode = candidate.currencyCode,
                         dueDay = candidate.dueDay ?: 1,
                         sourcePackage = pkg,
                         detectedAt = System.currentTimeMillis(),

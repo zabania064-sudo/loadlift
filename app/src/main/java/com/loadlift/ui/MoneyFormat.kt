@@ -12,10 +12,11 @@ object MoneyFormat {
 
     fun format(amountMinor: Long, currencyCode: String): String {
         val symbol = symbols[currencyCode] ?: currencyCode
-        val major = amountMinor / 100.0
+        val zeroDecimal = currencyCode in setOf("JPY", "KRW", "VND")
+        val major = if (zeroDecimal) amountMinor.toDouble() else amountMinor / 100.0
         val nf = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
+            minimumFractionDigits = if (zeroDecimal) 0 else 2
+            maximumFractionDigits = if (zeroDecimal) 0 else 2
         }
         return "$symbol${nf.format(major)}"
     }
