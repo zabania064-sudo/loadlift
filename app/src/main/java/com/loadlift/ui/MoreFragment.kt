@@ -130,6 +130,21 @@ class MoreFragment : Fragment() {
         prow.rowTitle.text = "LoadLift"
         prow.rowSub.text = "v${pkg.versionName} · your data never leaves this phone"
         binding.aboutRows.addView(prow.root)
+
+        // Debug: test notification sender (stress-test the smart layer).
+        if (com.loadlift.BuildConfig.DEBUG) {
+            val trow = ItemSummaryRowBinding.inflate(inflater, binding.aboutRows, false)
+            trow.rowIcon.setImageResource(R.drawable.ic_nav_reminders)
+            trow.rowTitle.text = "Test notifications"
+            trow.rowSub.text = "Fire fake notifications to stress-test detection"
+            trow.rowContent.setOnClickListener {
+                parentFragmentManager.beginTransaction()
+                    .replace(com.loadlift.R.id.navHost, TestNotificationsFragment())
+                    .addToBackStack("test_notifications")
+                    .commit()
+            }
+            binding.aboutRows.addView(trow.root)
+        }
     }
 
     /** Row with a right-side value (prototype .rv: muted, 14sp/600;

@@ -32,6 +32,11 @@ object BillExtractor {
         RegexOption.IGNORE_CASE)
     private val DUE_SLASH = Regex("""\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\b""")
 
+    // "Your Meralco bill" / "Your electric bill" → merchant name.
+    private val MERCHANT_IN_TEXT = Regex(
+        """your\s+([A-Za-z][A-Za-z .&'-]{1,30}?)\s+bill\b""",
+        RegexOption.IGNORE_CASE)
+
     /**
      * Returns a candidate only when there is enough signal to act on:
      * merchant + amount are required; due day is a bonus.
@@ -39,7 +44,7 @@ object BillExtractor {
      */
     fun extract(context: Context, pkg: String, rawText: String): BillCandidate? {
         val amountMinor = extractAmount(rawText) ?: return null
-        val merchant = merchantName(context, pkg) ?: return null
+        val merchant = merchantFromText(rawText) ?: merchantName(context, pkg) ?: return null
         val dueDay = extractDueDay(rawText)
         return BillCandidate(
             merchant = merchant,
@@ -47,6 +52,11 @@ object BillExtractor {
             dueDay = dueDay,
             confidence = if (dueDay != null) Confidence.HIGH else Confidence.MEDIUM
         )
+    }
+
+    private fun merchantFromText(raw: String): String? {
+        val m = MERCHANT_IN_TEXT.find(raw) ?: return null
+        return m.groupValues[1].trim().take(40).takeIf { it.length >= 2 }
     }
 
     private fun extractAmount(raw: String): Long? {
