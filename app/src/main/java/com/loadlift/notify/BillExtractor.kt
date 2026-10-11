@@ -38,8 +38,9 @@ object BillExtractor {
     private val ZERO_DECIMAL = setOf("JPY", "KRW", "VND")
 
     // "₱2,500.50" / "PHP 2500" / "$89.99" / "€45,50" / "¥1,200"
+    // Note: \$ is regex-escaped — a bare $ means "end of input".
     private val AMOUNT = Regex(
-        """(₱|${'$'}|€|£|₹|¥|₩|PHP|USD|EUR|GBP|INR|JPY|KRW|AUD|CAD|SGD|MYR|THB|IDR|VND|AED|SAR|CNY|HKD|TWD|NZD|CHF|SEK|NOK|DKK)\s*(\d[\d.,\s]*\d|\d)""",
+        """(₱|\$|€|£|₹|¥|₩|PHP|USD|EUR|GBP|INR|JPY|KRW|AUD|CAD|SGD|MYR|THB|IDR|VND|AED|SAR|CNY|HKD|TWD|NZD|CHF|SEK|NOK|DKK)\s*(\d[\d.,\s]*\d|\d)""",
         RegexOption.IGNORE_CASE)
     // "due on the 15th" / "due Oct 15" / "due: 15/10"
     private val DUE_DAY_WORD = Regex("""due[^.]{0,40}?\b(\d{1,2})(?:st|nd|rd|th)?\b""",
