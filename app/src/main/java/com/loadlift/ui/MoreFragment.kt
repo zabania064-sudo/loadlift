@@ -42,7 +42,7 @@ class MoreFragment : Fragment() {
         binding.budgetSlider.addOnChangeListener { _, value, fromUser ->
             if (fromUser) {
                 Prefs.setInt(requireContext(), Prefs.KEY_BUDGET, value.toInt())
-                binding.budgetValue.text = MoneyFormat.format(value.toInt() * 100L, Prefs.country(ctx).currency)
+                binding.budgetValue.text = MoneyFormat.format(value.toInt() * 100L, Prefs.country(requireContext()).currency)
             }
         }
         binding.famMinus.setOnClickListener { stepFamily(-1) }
