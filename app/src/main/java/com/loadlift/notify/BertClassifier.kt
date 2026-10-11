@@ -2,31 +2,29 @@ package com.loadlift.notify
 
 import android.content.Context
 import android.util.Log
-import org.tensorflow.lite.Interpreter
-import java.io.FileInputStream
-import java.nio.MappedByteBuffer
-import java.nio.channels.FileChannel
-import kotlin.math.exp
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
 
 /**
  * Smart v2 — on-device BERT intent classifier.
  *
- * Loads bert_intent.tflite + vocab.txt from assets (lazy, once). Runs the
- * WordPiece tokenizer + TFLite interpreter on the sanitized notification text.
+ * Loads bert_intent.onnx + vocab.txt from assets (lazy, once). Runs the
+ * WordPiece tokenizer + ONNX Runtime on the sanitized notification text.
  *
  * Returns null when the model is missing or inference fails — the caller
  * falls back to the keyword scaffold. Raw text never leaves this object.
  */
 class BertClassifier private constructor(private val context: Context) {
 
-    private var interpreter: Interpreter? = null
+    private var session: OrtSession? = null
     private var tokenizer: WordPieceTokenizer? = null
 
     data class Result(val intent: NotificationIntent, val confidence: Float)
 
     companion object {
         private const val TAG = "BertClassifier"
-        private const val MODEL = "bert_intent.tflite"
+        private const val MODEL = "bert_intent.onnx"
         private const val VOCAB = "vocab.txt"
         private const val MAX_LEN = 64
 
@@ -47,70 +45,69 @@ class BertClassifier private constructor(private val context: Context) {
             }
     }
 
-    /** True if the model assets exist and loaded. */
-    fun isAvailable(): Boolean = ensureLoaded()
-
     @Synchronized
     private fun ensureLoaded(): Boolean {
-        if (interpreter != null) return true
+        if (session != null) return true
         return try {
             val assets = context.assets
-            // Vocab first — cheap; model second.
             val vocab = mutableMapOf<String, Int>()
             assets.open(VOCAB).bufferedReader().useLines { lines ->
                 lines.forEachIndexed { i, line -> vocab[line.trim()] = i }
             }
             if (vocab.isEmpty()) return false
             tokenizer = WordPieceTokenizer(vocab)
-            val modelBuffer = loadModelFile()
-            interpreter = Interpreter(modelBuffer)
+            val modelBytes = assets.open(MODEL).readBytes()
+            val env = OrtEnvironment.getEnvironment()
+            session = env.createSession(modelBytes)
             Log.i(TAG, "BERT intent model loaded (vocab=${vocab.size})")
             true
         } catch (e: Exception) {
             Log.w(TAG, "BERT model unavailable, using keyword fallback: ${e.message}")
-            interpreter = null
+            session = null
             tokenizer = null
             false
-        }
-    }
-
-    private fun loadModelFile(): MappedByteBuffer {
-        val fd = context.assets.openFd(MODEL)
-        FileInputStream(fd.fileDescriptor).use { stream ->
-            val channel = stream.channel
-            return channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength)
         }
     }
 
     /** Classify sanitized text. Null on any failure (caller falls back). */
     fun classify(sanitized: String): Result? {
         if (!ensureLoaded()) return null
+        var inputIds: OnnxTensor? = null
+        var mask: OnnxTensor? = null
         return try {
             val tok = tokenizer ?: return null
-            val interp = interpreter ?: return null
-            val (ids, mask) = tok.encode(sanitized, MAX_LEN)
+            val sess = session ?: return null
+            val env = OrtEnvironment.getEnvironment()
+            val (ids, maskArr) = tok.encode(sanitized, MAX_LEN)
 
-            // Model takes [input_ids, attention_mask] as int32 [1, 64].
-            val inputIds = arrayOf(ids)
-            val attentionMask = arrayOf(mask)
-            val output = Array(1) { FloatArray(LABELS.size) }
-            interp.runForMultipleInputsOutputs(
-                arrayOf(inputIds, attentionMask),
-                mapOf(0 to output)
+            // ONNX model takes int64 [1, 64].
+            val idsLong = Array(1) { LongArray(MAX_LEN) { ids[it].toLong() } }
+            val maskLong = Array(1) { LongArray(MAX_LEN) { maskArr[it].toLong() } }
+            inputIds = OnnxTensor.createTensor(env, idsLong)
+            mask = OnnxTensor.createTensor(env, maskLong)
+
+            val inputs = mapOf(
+                "input_ids" to inputIds,
+                "attention_mask" to mask
             )
-
-            val probs = softmax(output[0])
-            val best = probs.indices.maxByOrNull { probs[it] } ?: return null
-            Result(LABELS[best], probs[best])
+            sess.run(inputs).use { results ->
+                val logits = (results[0].value as Array<FloatArray>)[0]
+                val probs = softmax(logits)
+                val best = probs.indices.maxByOrNull { probs[it] } ?: return null
+                Result(LABELS[best], probs[best])
+            }
         } catch (e: Exception) {
             Log.w(TAG, "BERT inference failed: ${e.message}")
             null
+        } finally {
+            try { inputIds?.close() } catch (e: Exception) { }
+            try { mask?.close() } catch (e: Exception) { }
         }
     }
 
     private fun softmax(logits: FloatArray): FloatArray {
         val max = logits.maxOrNull() ?: 0f
-        val exps = logits.map { exp((it - max).toDouble()).toFloat() }
+        val exps = logits.map { kotlin.math.exp((it - max).toDouble()).toFloat() }
         val sum = exps.sum()
         return exps.map { it / sum }.toFloatArray()
     }
