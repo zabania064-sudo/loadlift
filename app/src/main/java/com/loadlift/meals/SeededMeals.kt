@@ -188,7 +188,7 @@ object SeededMeals {
     fun forRegion(region: String): List<Meal> {
         val local = ALL.filter { it.region == region }
         return if (local.size >= 4) local
-        else (local + ALL.filter { it.region == NA }.take(4)).distinct()
+        else (local + ALL.filter { it.region == MealRegions.NA }.take(4)).distinct()
     }
 
     fun forCountry(iso: String): List<Meal> =
