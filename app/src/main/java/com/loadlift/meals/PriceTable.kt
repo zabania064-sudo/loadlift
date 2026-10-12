@@ -1,7 +1,5 @@
 package com.loadlift.meals
 
-import com.loadlift.meals.MealRegions.*
-
 /**
  * Ingredient price estimates. Base prices are USD per kg (or per piece where
  * noted); each region applies a cost-of-living multiplier. These are
@@ -47,8 +45,10 @@ object PriceTable {
 
     /** Regional cost multipliers (1.0 = global average). */
     val REGION_MULT = mapOf(
-        SEA to 0.75, EA to 1.30, SA to 0.60, NA to 1.60, EU to 1.50,
-        UK to 1.55, ME to 1.20, WA to 0.65, EAF to 0.70, LAT to 0.85, OC to 1.50
+        MealRegions.SEA to 0.75, MealRegions.EA to 1.30, MealRegions.SA to 0.60,
+        MealRegions.NA to 1.60, MealRegions.EU to 1.50, MealRegions.UK to 1.55,
+        MealRegions.ME to 1.20, MealRegions.WA to 0.65, MealRegions.EAF to 0.70,
+        MealRegions.LAT to 0.85, MealRegions.OC to 1.50
     )
 
     /**
