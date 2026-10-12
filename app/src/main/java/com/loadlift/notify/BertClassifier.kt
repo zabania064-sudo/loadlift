@@ -37,6 +37,14 @@ class BertClassifier private constructor(private val context: Context) {
             NotificationIntent.OTHER
         )
 
+        /**
+         * Temperature scaling (see bert-data/calibrate_hard.py, temperature.txt).
+         * T=1.05 tuned on the hard-case calibration set: softens slightly
+         * overconfident logits so the 65% gate means ~65%. Retune if the
+         * model is retrained.
+         */
+        private const val TEMPERATURE = 1.05f
+
         @Volatile private var instance: BertClassifier? = null
 
         fun get(context: Context): BertClassifier =
@@ -92,7 +100,8 @@ class BertClassifier private constructor(private val context: Context) {
             )
             sess.run(inputs).use { results ->
                 val logits = (results[0].value as Array<FloatArray>)[0]
-                val probs = softmax(logits)
+                val scaled = FloatArray(logits.size) { i -> logits[i] / TEMPERATURE }
+                val probs = softmax(scaled)
                 val best = probs.indices.maxByOrNull { probs[it] } ?: return null
                 Result(LABELS[best], probs[best])
             }
