@@ -55,6 +55,27 @@
 
     <TextView
         style="@style/LL_FieldLabel"
+        android:text="Suggestion" />
+    <Spinner
+        android:id="@+id/mealSuggestion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/mealIngredients"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:textSize="13sp"
+        android:textColor="?attr/llMuted"
+        android:visibility="gone" />
+
+    <TextView
+        style="@style/LL_FieldLabel"
         android:text="Meal" />
     <EditText
         android:id="@+id/inputMealName"
@@ -74,12 +95,21 @@
 
     <TextView
         style="@style/LL_FieldLabel"
-        android:text="Estimated cost, ₱ (optional)" />
+        android:text="Estimated cost (optional)" />
     <EditText
         android:id="@+id/inputMealCost"
         style="@style/LL_FieldInput"
         android:hint="e.g. 120"
         android:inputType="numberDecimal" />
+    <TextView
+        android:id="@+id/costBasis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:textSize="12sp"
+        android:textColor="?attr/llFaint"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/inputError"

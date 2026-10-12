@@ -22,9 +22,12 @@ object MoneyFormat {
     }
 
     /** Parses "2450.50" into 245050 minor units. Returns null on bad input. */
-    fun parseToMinor(input: String): Long? {
+    fun parseToMinor(input: String): Long? = parseToMinor(input, "PHP")
+
+    fun parseToMinor(input: String, currencyCode: String): Long? {
         val major = input.trim().toDoubleOrNull() ?: return null
         if (major < 0) return null
-        return (major * 100).toLong()
+        return if (currencyCode in setOf("JPY", "KRW", "VND")) major.toLong()
+        else (major * 100).toLong()
     }
 }

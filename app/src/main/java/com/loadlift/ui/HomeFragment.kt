@@ -14,7 +14,6 @@ import com.loadlift.billing.EntitlementManager
 import com.loadlift.data.db.DatabaseProvider
 import com.loadlift.data.db.DbWriteQueue
 import com.loadlift.databinding.FragmentHomeBinding
-import com.loadlift.databinding.ItemSummaryRowBinding
 import com.loadlift.databinding.ItemTimelineBinding
 import com.loadlift.plus.DigestBuilder
 import kotlinx.coroutines.launch
@@ -154,19 +153,15 @@ class HomeFragment : Fragment() {
     private fun renderBillRows(bills: List<com.loadlift.data.db.BillEntity>) {
         val container = binding.homeBills
         container.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
         if (bills.isEmpty()) {
-            addStaticRow(inflater, container, "Nothing on watch", "Add a bill to start tracking it.")
+            container.addView(homeCard("Nothing on watch", "Add a bill to start tracking it.", null))
         } else {
             bills.forEach { b ->
-                val row = ItemSummaryRowBinding.inflate(inflater, container, false)
-                row.rowIcon.setImageResource(R.drawable.ic_nav_bills)
-                row.rowTitle.text = b.name
-                row.rowSub.text = "Due day ${b.dueDay}"
-                row.rowContent.setOnClickListener {
-                    (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.BILLS)
-                }
-                container.addView(row.root)
+                container.addView(homeCard(
+                    b.name,
+                    "Due day ${b.dueDay} · ${MoneyFormat.format(b.amountMinor, b.currencyCode)}",
+                    { (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.BILLS) }
+                ))
             }
         }
     }
@@ -174,30 +169,51 @@ class HomeFragment : Fragment() {
     private fun renderReminderRows(reminders: List<com.loadlift.data.db.ReminderEntity>) {
         val container = binding.homeReminders
         container.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
         if (reminders.isEmpty()) {
-            addStaticRow(inflater, container, "Nothing pending.", "Nice.")
+            container.addView(homeCard("Nothing pending.", "Nice.", null))
         } else {
             val fmt = SimpleDateFormat("EEE h:mm a", Locale.getDefault())
             reminders.forEach { r ->
-                val row = ItemSummaryRowBinding.inflate(inflater, container, false)
-                row.rowIcon.setImageResource(R.drawable.ic_nav_reminders)
-                row.rowTitle.text = r.title
-                row.rowSub.text = fmt.format(Date(r.triggerAt))
-                row.rowContent.setOnClickListener {
-                    (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.REMINDERS)
-                }
-                container.addView(row.root)
+                container.addView(homeCard(
+                    r.title,
+                    fmt.format(Date(r.triggerAt)),
+                    { (activity as? com.loadlift.MainActivity)?.navigateTo(com.loadlift.MainActivity.Dest.REMINDERS) }
+                ))
             }
         }
     }
 
-    private fun addStaticRow(inflater: LayoutInflater, parent: LinearLayout, title: String, sub: String) {
-        val row = ItemSummaryRowBinding.inflate(inflater, parent, false)
-        row.rowIcon.setImageResource(R.drawable.ic_nav_home)
-        row.rowTitle.text = title
-        row.rowSub.text = sub
-        parent.addView(row.root)
+    /** Card-based row (digest stays as-is; these two were flat rows). */
+    private fun homeCard(title: String, sub: String, onTap: (() -> Unit)?): View {
+        val ctx = requireContext()
+        val d = ctx.resources.displayMetrics.density
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = (14 * d).toInt()
+            setPadding(p, p, p, p)
+            setBackgroundResource(R.drawable.day_card_bg)
+            isClickable = onTap != null
+            isFocusable = onTap != null
+        }
+        val t = TextView(ctx).apply {
+            text = title
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val s = TextView(ctx).apply {
+            text = sub
+            textSize = 13f
+            setPadding(0, (2 * d).toInt(), 0, 0)
+        }
+        card.addView(t)
+        card.addView(s)
+        onTap?.let { card.setOnClickListener { it() } }
+        val lp = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        lp.setMargins(0, 0, 0, (10 * d).toInt())
+        card.layoutParams = lp
+        return card
     }
 
     override fun onDestroyView() {
